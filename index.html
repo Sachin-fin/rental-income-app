@@ -1414,6 +1414,13 @@
             <span class="text-sm group-hover:scale-110 transition-transform">💡</span>
           </button>
 
+          <!-- Quick Calculator Trigger Button -->
+          <button id="headerCalculatorBtn" type="button" onclick="toggleQuickCalculator()"
+            class="relative w-8 h-8 rounded-lg border border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/70 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center transition shadow-2xs cursor-pointer active:scale-95"
+            title="Open Standard &amp; Rental/GST Calculator (Alt+C)" aria-label="Open Calculator">
+            <span class="text-sm">🧮</span>
+          </button>
+
           <!-- PII Privacy Shield Toggle Button -->
           <button id="headerPrivacyShieldBtn" type="button" onclick="togglePiiPrivacyMode()"
             class="hidden sm:inline-flex relative w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 items-center justify-center transition shadow-2xs cursor-pointer active:scale-95"
@@ -33688,6 +33695,7 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
         document.addEventListener("keydown", (e) => {
           if (e.key !== "Escape") return;
           const dismissibleModalIds = [
+            "quickCalculatorPanel",
             "saasPlanExpiredModal",
             "dataSecurityManagerModal",
             "accessDeniedModal",
@@ -35687,6 +35695,414 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
         window.handleEncryptedBackupFileChange = handleEncryptedBackupFileChange;
       }
 
+      // ====================================================================
+      // 🧮 FLOATING STANDARD & RENTAL/GST CALCULATOR ENGINE (CSP-SAFE, ZERO EVAL)
+      // ====================================================================
+      let __calcExpr = "";
+      let __calcDisplay = "0";
+      let __calcJustEvaluated = false;
+      let __calcMemory = 0;
+      let __calcHistory = [];
+      let __calcMode = "standard"; // 'standard' | 'rental'
+
+      function evaluateCalculatorExpression(rawExpr) {
+        const cleaned = String(rawExpr || "")
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/−/g, "-")
+          .replace(/,/g, "")
+          .replace(/\s+/g, "");
+
+        if (!cleaned) return 0;
+        if (!/^[0-9+\-*/().%]+$/.test(cleaned)) {
+          throw new Error("Invalid expression");
+        }
+
+        // Tokenize numbers, operators & parentheses
+        const tokens = [];
+        let i = 0;
+        while (i < cleaned.length) {
+          const ch = cleaned[i];
+          if ((ch >= "0" && ch <= "9") || ch === ".") {
+            let numStr = "";
+            let dotCount = 0;
+            while (i < cleaned.length && ((cleaned[i] >= "0" && cleaned[i] <= "9") || cleaned[i] === ".")) {
+              if (cleaned[i] === ".") dotCount++;
+              if (dotCount > 1) throw new Error("Invalid decimal");
+              numStr += cleaned[i++];
+            }
+            tokens.push({ type: "num", value: parseFloat(numStr) });
+          } else if ("+-*/()%".includes(ch)) {
+            tokens.push({ type: "op", value: ch });
+            i++;
+          } else {
+            throw new Error("Unexpected character");
+          }
+        }
+
+        let pos = 0;
+        function peek() { return tokens[pos] || null; }
+        function consume() { return tokens[pos++]; }
+
+        function parseExpression() {
+          let left = parseTerm();
+          while (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+            const op = consume().value;
+            const right = parseTerm();
+            left = op === "+" ? left + right : left - right;
+          }
+          return left;
+        }
+
+        function parseTerm() {
+          let left = parseUnary();
+          while (peek() && peek().type === "op" && (peek().value === "*" || peek().value === "/")) {
+            const op = consume().value;
+            const right = parseUnary();
+            if (op === "/") {
+              if (right === 0) throw new Error("Cannot divide by 0");
+              left = left / right;
+            } else {
+              left = left * right;
+            }
+          }
+          return left;
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+            const op = consume().value;
+            const val = parseUnary();
+            return op === "-" ? -val : val;
+          }
+          return parsePostfix();
+        }
+
+        function parsePostfix() {
+          let val = parsePrimary();
+          while (peek() && peek().type === "op" && peek().value === "%") {
+            consume();
+            val = val / 100;
+          }
+          return val;
+        }
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error("Incomplete expression");
+          if (tok.type === "num") {
+            consume();
+            return tok.value;
+          }
+          if (tok.type === "op" && tok.value === "(") {
+            consume();
+            const val = parseExpression();
+            if (!peek() || peek().value !== ")") throw new Error("Missing closing parenthesis");
+            consume();
+            return val;
+          }
+          throw new Error("Unexpected token");
+        }
+
+        const result = parseExpression();
+        if (pos < tokens.length) throw new Error("Unexpected trailing input");
+        if (!Number.isFinite(result)) throw new Error("Math Error");
+        return Math.abs(result) < 1e-12 ? 0 : Number(result.toFixed(10));
+      }
+
+      function formatCalcNumber(num) {
+        if (typeof num === "string") return num;
+        if (!Number.isFinite(num)) return "Error";
+        const rounded = Number(num.toFixed(6));
+        return rounded.toLocaleString("en-IN", { maximumFractionDigits: 6 });
+      }
+
+      function updateCalculatorUI() {
+        const exprEl = document.getElementById("calcExpressionDisplay");
+        const resEl = document.getElementById("calcResultDisplay");
+        const memEl = document.getElementById("calcMemoryBadge");
+        const histEl = document.getElementById("calcHistoryList");
+        if (exprEl) exprEl.textContent = __calcExpr || " ";
+        if (resEl) resEl.textContent = __calcDisplay;
+        if (memEl) {
+          if (__calcMemory !== 0) {
+            memEl.textContent = `M: ${formatCalcNumber(__calcMemory)}`;
+            if (memEl.classList) memEl.classList.remove("hidden");
+          } else {
+            if (memEl.classList) memEl.classList.add("hidden");
+          }
+        }
+        if (histEl) {
+          if (__calcHistory.length === 0) {
+            histEl.innerHTML = `<span class="text-[10px] text-slate-400">History appears here</span>`;
+          } else {
+            histEl.innerHTML = __calcHistory
+              .slice(0, 6)
+              .map(
+                (h, idx) => `<button type="button" onclick="calcUseHistory(${idx})" class="w-full text-left px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between gap-2 text-[10px] cursor-pointer">
+                  <span class="text-slate-400 font-mono truncate">${escapeHtml(h.expr)}</span>
+                  <span class="font-mono font-bold text-slate-800 dark:text-slate-100 shrink-0">= ${escapeHtml(formatCalcNumber(h.result))}</span>
+                </button>`
+              )
+              .join("");
+          }
+        }
+      }
+
+      function calcInput(val) {
+        const isOp = ["+", "-", "×", "÷", "*", "/"].includes(val);
+        if (__calcDisplay === "Error") {
+          __calcExpr = "";
+          __calcDisplay = "0";
+        }
+        if (__calcJustEvaluated) {
+          if (isOp) {
+            __calcExpr = String(__calcDisplay).replace(/,/g, "") + val;
+          } else {
+            __calcExpr = val === "." ? "0." : val;
+          }
+          __calcJustEvaluated = false;
+        } else {
+          if (!__calcExpr && val === ".") {
+            __calcExpr = "0.";
+          } else {
+            __calcExpr += val;
+          }
+        }
+        __calcDisplay = __calcExpr || "0";
+        updateCalculatorUI();
+      }
+
+      function calcClear() {
+        __calcExpr = "";
+        __calcDisplay = "0";
+        __calcJustEvaluated = false;
+        updateCalculatorUI();
+      }
+
+      function calcBackspace() {
+        if (__calcJustEvaluated) {
+          calcClear();
+          return;
+        }
+        __calcExpr = __calcExpr.slice(0, -1);
+        __calcDisplay = __calcExpr || "0";
+        updateCalculatorUI();
+      }
+
+      function calcToggleSign() {
+        try {
+          const val = evaluateCalculatorExpression(__calcExpr || __calcDisplay);
+          const flipped = -val;
+          __calcExpr = String(flipped);
+          __calcDisplay = formatCalcNumber(flipped);
+          __calcJustEvaluated = false;
+          updateCalculatorUI();
+        } catch (e) { }
+      }
+
+      function calcEvaluate() {
+        if (!__calcExpr) return 0;
+        try {
+          const res = evaluateCalculatorExpression(__calcExpr);
+          __calcHistory.unshift({ expr: __calcExpr, result: res });
+          if (__calcHistory.length > 10) __calcHistory.pop();
+          __calcDisplay = formatCalcNumber(res);
+          __calcJustEvaluated = true;
+          updateCalculatorUI();
+          return res;
+        } catch (e) {
+          __calcDisplay = "Error";
+          __calcJustEvaluated = true;
+          updateCalculatorUI();
+          return NaN;
+        }
+      }
+
+      function calcQuickRentalTransform(kind) {
+        try {
+          const base = evaluateCalculatorExpression(__calcExpr || __calcDisplay);
+          let nextVal = base;
+          let label = "";
+          if (kind === "add_gst") {
+            nextVal = Number((base * 1.18).toFixed(2));
+            label = `${base} + 18% GST`;
+          } else if (kind === "remove_gst") {
+            nextVal = Number((base / 1.18).toFixed(2));
+            label = `${base} ÷ 1.18 (Base)`;
+          } else if (kind === "minus_tds") {
+            nextVal = Number((base * 0.90).toFixed(2));
+            label = `${base} − 10% TDS`;
+          } else if (kind === "add_esc") {
+            nextVal = Number((base * 1.10).toFixed(2));
+            label = `${base} + 10% Esc`;
+          }
+          __calcHistory.unshift({ expr: label, result: nextVal });
+          if (__calcHistory.length > 10) __calcHistory.pop();
+          __calcExpr = String(nextVal);
+          __calcDisplay = formatCalcNumber(nextVal);
+          __calcJustEvaluated = true;
+          updateCalculatorUI();
+          return nextVal;
+        } catch (e) {
+          return NaN;
+        }
+      }
+
+      function calcMemoryAction(action) {
+        if (action === "MC") {
+          __calcMemory = 0;
+        } else if (action === "MR") {
+          __calcExpr = String(__calcMemory);
+          __calcDisplay = formatCalcNumber(__calcMemory);
+          __calcJustEvaluated = false;
+        } else if (action === "M+") {
+          try {
+            const cur = evaluateCalculatorExpression(__calcExpr || __calcDisplay);
+            __calcMemory = Number((__calcMemory + cur).toFixed(6));
+          } catch (e) { }
+        }
+        updateCalculatorUI();
+      }
+
+      function calcUseHistory(idx) {
+        const item = __calcHistory[idx];
+        if (!item) return;
+        __calcExpr = String(item.result);
+        __calcDisplay = formatCalcNumber(item.result);
+        __calcJustEvaluated = false;
+        updateCalculatorUI();
+      }
+
+      function calcCopyResult() {
+        const raw = String(__calcDisplay || "0").replace(/,/g, "");
+        if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(raw).catch(() => { });
+        }
+        if (typeof toast !== "undefined" && toast.success) {
+          toast.success(`Copied ${__calcDisplay} to clipboard`, "Calculator");
+        }
+        return raw;
+      }
+
+      function computeRentalQuickCalc() {
+        const rent = Math.max(0, Number(document.getElementById("calcRentInput")?.value) || 0);
+        const days = Math.max(0, Number(document.getElementById("calcDaysInput")?.value) || 0);
+        const cycleDays = Math.max(1, Number(document.getElementById("calcCycleDaysInput")?.value) || 30);
+        const gstPct = Math.max(0, Number(document.getElementById("calcGstPctInput")?.value) || 0);
+        const tdsPct = Math.max(0, Number(document.getElementById("calcTdsPctInput")?.value) || 0);
+        const escPct = Math.max(0, Number(document.getElementById("calcEscPctInput")?.value) || 0);
+
+        const proratedRent = Math.round((rent * days) / cycleDays);
+        const gstAmount = Math.round((proratedRent * gstPct) / 100);
+        const cgst = Math.round(gstAmount / 2);
+        const sgst = gstAmount - cgst;
+        const grossTotal = proratedRent + gstAmount;
+        const tdsAmount = Math.round((proratedRent * tdsPct) / 100);
+        const netPayable = grossTotal - tdsAmount;
+        const escalatedRent = Math.round(rent * (1 + escPct / 100));
+
+        const fmt = typeof formatINR === "function" ? formatINR : (v) => "₹" + Math.round(v).toLocaleString("en-IN");
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt("calcOutProratedRent", fmt(proratedRent));
+        setTxt("calcOutGstAmount", `${fmt(gstAmount)} (${fmt(cgst)} + ${fmt(sgst)})`);
+        setTxt("calcOutGrossTotal", fmt(grossTotal));
+        setTxt("calcOutTdsAmount", `− ${fmt(tdsAmount)}`);
+        setTxt("calcOutNetPayable", fmt(netPayable));
+        setTxt("calcOutEscalatedRent", `${fmt(escalatedRent)}/mo`);
+
+        return { proratedRent, gstAmount, cgst, sgst, grossTotal, tdsAmount, netPayable, escalatedRent };
+      }
+
+      function setCalculatorMode(mode) {
+        __calcMode = mode === "rental" ? "rental" : "standard";
+        const stdView = document.getElementById("calcModeStandard");
+        const rentView = document.getElementById("calcModeRental");
+        const stdBtn = document.getElementById("calcTabStandardBtn");
+        const rentBtn = document.getElementById("calcTabRentalBtn");
+        if (stdView && stdView.classList) stdView.classList.toggle("hidden", __calcMode !== "standard");
+        if (rentView && rentView.classList) rentView.classList.toggle("hidden", __calcMode !== "rental");
+        if (stdBtn) {
+          stdBtn.className = __calcMode === "standard"
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-black bg-indigo-600 text-white cursor-pointer"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer";
+        }
+        if (rentBtn) {
+          rentBtn.className = __calcMode === "rental"
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-black bg-indigo-600 text-white cursor-pointer"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer";
+        }
+        if (__calcMode === "rental") computeRentalQuickCalc();
+      }
+
+      function toggleQuickCalculator(forceState = null) {
+        const panel = document.getElementById("quickCalculatorPanel");
+        if (!panel || !panel.classList) return false;
+        const shouldOpen = forceState !== null ? Boolean(forceState) : panel.classList.contains("hidden");
+        if (shouldOpen) {
+          panel.classList.remove("hidden");
+          updateCalculatorUI();
+          computeRentalQuickCalc();
+        } else {
+          panel.classList.add("hidden");
+        }
+        return shouldOpen;
+      }
+
+      function initQuickCalculatorKeyboard() {
+        if (typeof document === "undefined" || typeof document.addEventListener !== "function") return;
+        document.addEventListener("keydown", (e) => {
+          if (e.altKey && e.key && e.key.toLowerCase() === "c") {
+            e.preventDefault();
+            toggleQuickCalculator();
+            return;
+          }
+          const panel = document.getElementById("quickCalculatorPanel");
+          if (!panel || !panel.classList || panel.classList.contains("hidden") || __calcMode !== "standard") return;
+          const activeTag = ((document.activeElement && document.activeElement.tagName) || "").toUpperCase();
+          if (["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) return;
+
+          if (/^[0-9.()]$/.test(e.key)) {
+            e.preventDefault();
+            calcInput(e.key);
+          } else if (e.key === "+" || e.key === "-") {
+            e.preventDefault();
+            calcInput(e.key);
+          } else if (e.key === "*") {
+            e.preventDefault();
+            calcInput("×");
+          } else if (e.key === "/") {
+            e.preventDefault();
+            calcInput("÷");
+          } else if (e.key === "%") {
+            e.preventDefault();
+            calcInput("%");
+          } else if (e.key === "Enter" || e.key === "=") {
+            e.preventDefault();
+            calcEvaluate();
+          } else if (e.key === "Backspace") {
+            e.preventDefault();
+            calcBackspace();
+          }
+        });
+      }
+
+      if (typeof window !== "undefined") {
+        window.evaluateCalculatorExpression = evaluateCalculatorExpression;
+        window.toggleQuickCalculator = toggleQuickCalculator;
+        window.setCalculatorMode = setCalculatorMode;
+        window.calcInput = calcInput;
+        window.calcClear = calcClear;
+        window.calcBackspace = calcBackspace;
+        window.calcToggleSign = calcToggleSign;
+        window.calcEvaluate = calcEvaluate;
+        window.calcQuickRentalTransform = calcQuickRentalTransform;
+        window.calcMemoryAction = calcMemoryAction;
+        window.calcUseHistory = calcUseHistory;
+        window.calcCopyResult = calcCopyResult;
+        window.computeRentalQuickCalc = computeRentalQuickCalc;
+      }
+
       // --- INITIAL BOOTSTRAP ---
       window.addEventListener("DOMContentLoaded", () => {
         initGlobalErrorBoundary();
@@ -35696,6 +36112,7 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
         initUiDensity();
         initPiiPrivacyMode();
         initIdleSessionTimeoutMonitor();
+        initQuickCalculatorKeyboard();
         initTenantInviteAndChatEngine();
         initGstEngine();
         initPoliceVerificationStudio();
@@ -36184,6 +36601,149 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800">
           <span>Expired accounts stay in <strong>Read-Only Mode</strong> so you can always view &amp; export statutory records.</span>
           <button type="button" onclick="closeSaasRenewalModal()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold cursor-pointer">Continue Read-Only</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FLOATING QUICK CALCULATOR (STANDARD + RENTAL / GST / TDS)
+       Accessible from any tab via Header 🧮 button or Alt+C
+       ========================================================= -->
+  <div id="quickCalculatorPanel"
+    class="hidden fixed bottom-20 right-4 sm:right-6 z-50 w-[320px] sm:w-[348px] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden print:hidden">
+    <!-- Calculator Header + Mode Switcher -->
+    <div class="px-3.5 py-2.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between gap-2 border-b border-indigo-500/30">
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm">🧮</span>
+        <div class="inline-flex p-0.5 rounded-lg bg-white/10">
+          <button type="button" id="calcTabStandardBtn" onclick="setCalculatorMode('standard')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-indigo-600 text-white cursor-pointer">Standard</button>
+          <button type="button" id="calcTabRentalBtn" onclick="setCalculatorMode('rental')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer">Rent &amp; GST</button>
+        </div>
+      </div>
+      <button type="button" id="closeCalculatorBtn" onclick="toggleQuickCalculator(false)"
+        class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-xs font-bold cursor-pointer"
+        aria-label="Close Calculator">✕</button>
+    </div>
+
+    <!-- Mode 1: Standard Arithmetic + Quick Rental Shortcuts -->
+    <div id="calcModeStandard" class="p-3 space-y-2.5">
+      <!-- Display Screen -->
+      <div class="p-3 rounded-xl bg-slate-950 text-white border border-slate-800 space-y-1">
+        <div class="flex items-center justify-between gap-2 min-h-[16px]">
+          <span id="calcMemoryBadge" class="hidden text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-indigo-500/25 text-indigo-300 border border-indigo-500/40">M: 0</span>
+          <span id="calcExpressionDisplay" class="text-[11px] font-mono text-slate-400 truncate ml-auto"> </span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="calcCopyResultBtn" onclick="calcCopyResult()"
+            class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200 cursor-pointer shrink-0"
+            title="Copy result">📋 Copy</button>
+          <div id="calcResultDisplay" class="text-2xl font-black font-mono tracking-tight text-right truncate tabular-nums-erp">0</div>
+        </div>
+      </div>
+
+      <!-- 1-Tap Rental Tax & Escalation Shortcuts -->
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" onclick="calcQuickRentalTransform('add_gst')"
+          class="py-1 px-1 rounded-lg bg-teal-50 dark:bg-teal-950/50 hover:bg-teal-100 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-[10px] font-extrabold cursor-pointer">+18% GST</button>
+        <button type="button" onclick="calcQuickRentalTransform('remove_gst')"
+          class="py-1 px-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[10px] font-extrabold cursor-pointer">Base -GST</button>
+        <button type="button" onclick="calcQuickRentalTransform('minus_tds')"
+          class="py-1 px-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[10px] font-extrabold cursor-pointer">-10% TDS</button>
+        <button type="button" onclick="calcQuickRentalTransform('add_esc')"
+          class="py-1 px-1 rounded-lg bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[10px] font-extrabold cursor-pointer">+10% Esc</button>
+      </div>
+
+      <!-- Keypad Grid -->
+      <div class="grid grid-cols-4 gap-1.5 text-sm font-bold">
+        <button type="button" onclick="calcMemoryAction('MC')" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs cursor-pointer">MC</button>
+        <button type="button" onclick="calcMemoryAction('MR')" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs cursor-pointer">MR</button>
+        <button type="button" onclick="calcMemoryAction('M+')" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs cursor-pointer">M+</button>
+        <button type="button" onclick="calcBackspace()" class="py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs cursor-pointer">⌫</button>
+
+        <button type="button" onclick="calcClear()" class="py-2 rounded-xl bg-rose-100 dark:bg-rose-950/70 hover:bg-rose-200 text-rose-800 dark:text-rose-200 text-xs font-black cursor-pointer">AC</button>
+        <button type="button" onclick="calcInput('(')" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 cursor-pointer">(</button>
+        <button type="button" onclick="calcInput(')')" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 cursor-pointer">)</button>
+        <button type="button" onclick="calcInput('÷')" class="py-2 rounded-xl bg-indigo-100 dark:bg-indigo-950/70 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-200 text-base cursor-pointer">÷</button>
+
+        <button type="button" onclick="calcInput('7')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">7</button>
+        <button type="button" onclick="calcInput('8')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">8</button>
+        <button type="button" onclick="calcInput('9')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">9</button>
+        <button type="button" onclick="calcInput('×')" class="py-2 rounded-xl bg-indigo-100 dark:bg-indigo-950/70 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-200 text-base cursor-pointer">×</button>
+
+        <button type="button" onclick="calcInput('4')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">4</button>
+        <button type="button" onclick="calcInput('5')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">5</button>
+        <button type="button" onclick="calcInput('6')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">6</button>
+        <button type="button" onclick="calcInput('−')" class="py-2 rounded-xl bg-indigo-100 dark:bg-indigo-950/70 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-200 text-base cursor-pointer">−</button>
+
+        <button type="button" onclick="calcInput('1')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">1</button>
+        <button type="button" onclick="calcInput('2')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">2</button>
+        <button type="button" onclick="calcInput('3')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">3</button>
+        <button type="button" onclick="calcInput('+')" class="py-2 rounded-xl bg-indigo-100 dark:bg-indigo-950/70 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-200 text-base cursor-pointer">+</button>
+
+        <button type="button" onclick="calcToggleSign()" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs cursor-pointer">+/−</button>
+        <button type="button" onclick="calcInput('0')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">0</button>
+        <button type="button" onclick="calcInput('.')" class="py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 cursor-pointer">.</button>
+        <button type="button" id="calcEqualsBtn" onclick="calcEvaluate()" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-base font-black shadow-xs cursor-pointer">=</button>
+      </div>
+
+      <!-- Recent History -->
+      <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800">
+        <div id="calcHistoryList" class="max-h-20 overflow-y-auto space-y-0.5 custom-scrollbar">
+          <span class="text-[10px] text-slate-400">History appears here</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode 2: Rental, Proration, GST, TDS & Escalation Quick Calculator -->
+    <div id="calcModeRental" class="hidden p-3 space-y-2.5 text-xs">
+      <div class="grid grid-cols-2 gap-2">
+        <div class="col-span-2">
+          <label for="calcRentInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">Monthly Rent (₹)</label>
+          <input id="calcRentInput" type="number" min="0" value="50000" oninput="computeRentalQuickCalc()"
+            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono font-bold text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label for="calcDaysInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">Billable Days</label>
+          <input id="calcDaysInput" type="number" min="0" max="31" value="30" oninput="computeRentalQuickCalc()"
+            class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label for="calcCycleDaysInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">Month Days</label>
+          <input id="calcCycleDaysInput" type="number" min="28" max="31" value="30" oninput="computeRentalQuickCalc()"
+            class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label for="calcGstPctInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">GST (%)</label>
+          <input id="calcGstPctInput" type="number" min="0" max="28" value="18" oninput="computeRentalQuickCalc()"
+            class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label for="calcTdsPctInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">TDS Sec 194-I (%)</label>
+          <input id="calcTdsPctInput" type="number" min="0" max="30" value="10" oninput="computeRentalQuickCalc()"
+            class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-slate-900 dark:text-white" />
+        </div>
+        <div class="col-span-2">
+          <label for="calcEscPctInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">Annual Escalation (%)</label>
+          <input id="calcEscPctInput" type="number" min="0" max="50" value="10" oninput="computeRentalQuickCalc()"
+            class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-slate-900 dark:text-white" />
+        </div>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1.5 text-[11px]">
+        <div class="flex justify-between"><span class="text-slate-500">Prorated Base Rent</span><strong id="calcOutProratedRent" class="font-mono text-slate-900 dark:text-white">₹50,000</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">GST (CGST + SGST)</span><strong id="calcOutGstAmount" class="font-mono text-teal-700 dark:text-teal-300">₹9,000</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Gross Invoice Total</span><strong id="calcOutGrossTotal" class="font-mono text-slate-900 dark:text-white">₹59,000</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Less: TDS Deduction</span><strong id="calcOutTdsAmount" class="font-mono text-amber-700 dark:text-amber-300">− ₹5,000</strong></div>
+        <div class="flex justify-between pt-1.5 border-t border-slate-200 dark:border-slate-700 text-xs">
+          <span class="font-extrabold text-indigo-700 dark:text-indigo-300">Net Payable</span>
+          <strong id="calcOutNetPayable" class="font-mono font-black text-indigo-700 dark:text-indigo-300">₹54,000</strong>
+        </div>
+        <div class="flex justify-between pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+          <span class="text-slate-500">Next-Year Escalated Rent</span>
+          <strong id="calcOutEscalatedRent" class="font-mono text-emerald-700 dark:text-emerald-300">₹55,000/mo</strong>
         </div>
       </div>
     </div>
