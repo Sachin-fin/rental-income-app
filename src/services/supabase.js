@@ -303,16 +303,28 @@ export async function pushToSupabase(state, isSilent = false) {
       if (iErr) throw iErr;
     }
 
-    // 4. Landlord
+    // 4. Landlord (including GST statutory settings with graceful schema fallback)
     if (state.landlord) {
-      const { error: lErr } = await supabaseClient.from("landlord_settings").upsert({
+      const landlordCore = {
         id: "primary",
         name: state.landlord.name || "Rajesh Sharma",
         pan: state.landlord.pan || "ABCPS1234D",
         phone: state.landlord.phone || "",
         email: state.landlord.email || "abcltd9925@gmail.com",
         address: state.landlord.address || ""
+      };
+      const landlordFull = Object.assign({}, landlordCore, {
+        gstin: state.landlord.gstin || "07AAAAA0000A1Z5",
+        trade_name: state.landlord.tradeName || "",
+        state: state.landlord.state || "07 - Delhi",
+        sac_code: state.landlord.sacCode || "997212",
+        is_gst_registered: state.landlord.isGstRegistered !== false
       });
+      let { error: lErr } = await supabaseClient.from("landlord_settings").upsert(landlordFull);
+      if (lErr && (String(lErr.message || "").toLowerCase().includes("column") || lErr.code === "PGRST204" || lErr.code === "42703")) {
+        const retryRes = await supabaseClient.from("landlord_settings").upsert(landlordCore);
+        lErr = retryRes.error;
+      }
       if (lErr) throw lErr;
     }
 

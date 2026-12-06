@@ -4,9 +4,14 @@
   "description": "Unified Rental Suite, Real-Time Property Ledger, Multi-Unit Rent Roll & Supabase Cloud Sync",
   "main": "index.html",
   "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
-    "build": "echo 'Build complete: Static assets ready'",
+    "preflight": "node scripts/preflight.cjs",
+    "build": "node scripts/preflight.cjs",
     "test": "node scripts/run_all_tests.cjs",
+    "verify": "node scripts/preflight.cjs && node scripts/run_all_tests.cjs",
     "start": "npx serve .",
     "dev": "npx serve .",
     "deploy": "node scripts/deploy.js"

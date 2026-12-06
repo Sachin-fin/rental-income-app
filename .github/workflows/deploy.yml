@@ -21,14 +21,8 @@ jobs:
       - name: Install Dependencies
         run: npm ci || npm install
 
-      - name: Run Dashboard & Scroll-Free Tests
-        run: node tests/test_dashboard_redesign.js
+      - name: Run Production Pre-Flight Validator
+        run: npm run preflight
 
-      - name: Run Running Balance & Ledger Math Tests
-        run: node tests/test_running_balance_due_display.js
-
-      - name: Run Unsettled Rent Verification
-        run: node tests/test_unsettled_cycles_only.js
-
-      - name: Run Supabase Cloud Integration Tests
-        run: node tests/test_supabase_integration.js
+      - name: Run All Production Verification Test Suites
+        run: npm test

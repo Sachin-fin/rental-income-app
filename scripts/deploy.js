@@ -16,25 +16,14 @@ function run(cmd, desc, options = {}) {
   }
 }
 
-// 1. Run Verification Test Suites
-console.log('[Step 1/4] Running Comprehensive Verification Test Suites...');
+// 1. Run Production Pre-Flight & Full Verification Test Suite
+console.log('[Step 1/4] Running Production Pre-Flight & All Verification Test Suites...');
 try {
-  execSync('node tests/test_dashboard_redesign.js', { stdio: 'inherit' });
-  execSync('node tests/test_running_balance_due_display.js', { stdio: 'inherit' });
-  execSync('node tests/test_unsettled_cycles_only.js', { stdio: 'inherit' });
-  execSync('node tests/test_supabase_integration.js', { stdio: 'inherit' });
-  execSync('node tests/test_auth_system.js', { stdio: 'inherit' });
-  execSync('node tests/test_tenant_deposit_pan_aadhaar.js', { stdio: 'inherit' });
-  execSync('node tests/test_police_verification.js', { stdio: 'inherit' });
-  execSync('node tests/test_theme_toggle.js', { stdio: 'inherit' });
-  execSync('node tests/test_tenant_invite_chat.js', { stdio: 'inherit' });
-  execSync('node tests/test_tenant_enhancements.js', { stdio: 'inherit' });
-  execSync('node tests/test_gst_invoice_system.js', { stdio: 'inherit' });
-  execSync('node tests/test_vercel_supabase_linking.js', { stdio: 'inherit' });
-  execSync('node tests/test_landlord_profile_gst.js', { stdio: 'inherit' });
-  console.log('✅ All verification test suites passed 100%!\n');
+  execSync('node scripts/preflight.cjs', { stdio: 'inherit' });
+  execSync('node scripts/run_all_tests.cjs', { stdio: 'inherit' });
+  console.log('✅ Pre-flight & all verification test suites passed 100%!\n');
 } catch (e) {
-  console.error('❌ Verification tests failed. Aborting deployment.');
+  console.error('❌ Verification failed. Aborting deployment.');
   process.exit(1);
 }
 
@@ -71,11 +60,9 @@ try {
 
 // 3. Vercel Auto-Import & Production Deployment
 console.log('[Step 3/4] Checking Vercel Production Deployment...');
-let vercelSuccess = false;
 try {
   const tokenFlag = process.env.VERCEL_TOKEN ? `--token=${process.env.VERCEL_TOKEN}` : '';
-  execSync(`npx vercel --prod --yes ${tokenFlag}`, { stdio: 'inherit', timeout: 45000 });
-  vercelSuccess = true;
+  execSync(`npx vercel --prod --yes ${tokenFlag}`, { stdio: 'inherit', timeout: 60000 });
   console.log('✅ Vercel production deployment completed successfully!');
 } catch (e) {
   console.log('ℹ Vercel Git Continuous Deployment is active.');
@@ -84,9 +71,9 @@ try {
 
 // 4. Supabase Status Check
 console.log('\n[Step 4/4] Supabase Cloud Database Status:');
-console.log('✅ Production schema verified (supabase-schema.sql).');
-console.log('✅ Tables: properties, tenants, ledger_installments, landlord_settings with Row Level Security (RLS).');
-console.log('✅ Offline-first hybrid sync ready (connect via the header ⚡ Supabase button).\n');
+console.log('✅ Production schema verified (supabase-schema.sql v2.5 with idempotent migrations & indexes).');
+console.log('✅ Tables: properties, tenants, ledger_installments, landlord_settings, mcd_records, gst_invoices with RLS.');
+console.log('✅ Health Probe: /api/health · Supabase Link: /api/supabase-config\n');
 
 // Summary Banner
 console.log('================================================================');

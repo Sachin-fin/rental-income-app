@@ -110,7 +110,7 @@ domElements.dashFyBtnGroup.children = fyPillValues.map(fy => {
 
 const mockDocument = {
   getElementById: (id) => domElements[id] || new MockElement(id),
-  addEventListener: () => {}
+  addEventListener: () => { }
 };
 
 function formatINR(val) {
@@ -140,7 +140,7 @@ const sandbox = {
     dashSelectedFy: "FY 2026-27",
     dashShowFyComparison: false
   },
-  renderDashboardCollectionChart: () => {},
+  renderDashboardCollectionChart: () => { },
   console: console
 };
 

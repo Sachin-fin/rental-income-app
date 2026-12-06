@@ -4,14 +4,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description"
+    content="RentMaster ERP — Unified Rental Income, Property Portfolio Ledger, Multi-Unit Rent Roll, GST Tax Invoicing, Agreement Studio & RBAC Suite." />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RentMaster" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.json" />
-  <title>Tax Invoice</title>
+  <title>RentMaster ERP — Rental Income &amp; Property Portfolio Suite</title>
   <!-- Load Tailwind CSS v3.4.17 -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script id="tailwindConfigScript">
@@ -85,6 +89,65 @@
       border: 1px solid rgba(226, 232, 240, 0.85);
       border-radius: 1rem;
       box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+    }
+
+    .dark .saas-card,
+    body.dark-theme .saas-card {
+      background: #0f172a;
+      border-color: rgba(51, 65, 85, 0.75);
+      box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .dark .glass-card,
+    body.dark-theme .glass-card {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(51, 65, 85, 0.75);
+    }
+
+    /* Tabular numbers for crisp currency alignment */
+    .tabular-nums-erp,
+    #totalExpectedDisplay,
+    #totalPaidDisplay,
+    #totalPendingDisplay,
+    #vacancyLossDisplay,
+    #dashOccupancyRosterTable td,
+    #tenantListContainer table td {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* GPU & Paint Efficiency for Heavy Lists */
+    .perf-auto-render {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 260px;
+    }
+
+    /* High-Density Compact ERP View Mode */
+    body.ui-compact-mode main {
+      padding-top: 0.5rem !important;
+      padding-bottom: 0.75rem !important;
+    }
+    body.ui-compact-mode #guidedWorkflowStepper {
+      padding: 0.35rem 0.65rem !important;
+      margin-bottom: 0.5rem !important;
+    }
+    body.ui-compact-mode #kpiBoxOccupancy,
+    body.ui-compact-mode #kpiBoxRentRoll,
+    body.ui-compact-mode #kpiBoxCollected,
+    body.ui-compact-mode #kpiBoxOverdue,
+    body.ui-compact-mode #kpiBoxVacancyTax {
+      padding: 0.55rem 0.75rem !important;
+    }
+    body.ui-compact-mode table th,
+    body.ui-compact-mode table td {
+      padding-top: 0.32rem !important;
+      padding-bottom: 0.32rem !important;
+      font-size: 11px !important;
+    }
+    body.ui-compact-mode section {
+      border-radius: 0.85rem !important;
+    }
+    body.ui-compact-mode #propertyMasterListContainer > div > div:first-child {
+      padding: 0.75rem 1rem !important;
     }
 
     .saas-input {
@@ -1209,18 +1272,18 @@
 
           <!-- Breadcrumb & Active View Title -->
           <div id="headerBreadcrumb" class="flex items-center gap-1.5 min-w-0">
-            <span class="hidden sm:inline text-xs text-slate-400 font-medium">RentMaster /</span>
-            <h1 id="headerCurrentPageTitle" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+            <span class="hidden 2xl:inline text-xs text-slate-400 font-medium whitespace-nowrap">RentMaster /</span>
+            <h1 id="headerCurrentPageTitle" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white tracking-tight whitespace-nowrap truncate max-w-[170px] sm:max-w-[230px] lg:max-w-none">
               1. Dashboard
             </h1>
-            <span class="hidden md:inline-flex text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 shrink-0">
+            <span class="hidden 2xl:inline-flex text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 shrink-0">
               Enterprise ERP
             </span>
           </div>
         </div>
 
         <!-- Center: Global Quick Search Bar with shortcut key -->
-        <div class="hidden md:flex items-center flex-1 max-w-sm mx-3 relative">
+        <div class="hidden md:flex items-center flex-1 min-w-[170px] lg:min-w-[210px] xl:min-w-[260px] max-w-md mx-2 relative">
           <div class="relative w-full">
             <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1228,16 +1291,16 @@
               </svg>
             </span>
             <input type="text" id="globalAppSearchInput"
-              placeholder="Quick search units, tenants, invoices... (Press ⌘K)"
-              class="w-full pl-8 pr-12 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition" />
+              placeholder="Quick search units, tenants, invoices... (⌘K)"
+              class="w-full pl-8 pr-11 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition" />
             <span class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
               <kbd class="px-1.5 py-0.5 text-[9px] font-mono font-bold text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded shadow-2xs">⌘K</kbd>
             </span>
           </div>
 
-          <!-- Real-time Search Dropdown Menu -->
+          <!-- Real-time Search Dropdown Menu (Generous width prevents wrapping/clipping) -->
           <div id="globalSearchDropdown"
-            class="hidden absolute top-full left-0 right-0 mt-1.5 z-50 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 p-2 max-h-80 overflow-y-auto">
+            class="hidden absolute top-full left-0 min-w-[340px] sm:min-w-[400px] w-full mt-1.5 z-50 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-2 max-h-80 overflow-y-auto custom-scrollbar">
             <div id="globalSearchResultsContainer" class="space-y-1 text-xs">
               <!-- Rendered via JS -->
             </div>
@@ -1282,6 +1345,24 @@
               </div>
             </div>
           </div>
+
+          <!-- Live Network Connectivity Status Pill -->
+          <div id="headerNetworkStatusPill"
+            class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 select-none transition-colors"
+            title="Live network & cloud sync connectivity status">
+            <span id="headerNetworkStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+            <span id="headerNetworkStatusText">Online</span>
+          </div>
+
+          <!-- Compact / Comfortable UI Density Toggle -->
+          <button id="headerDensityToggleBtn" type="button" onclick="toggleUiDensity()"
+            class="hidden sm:inline-flex items-center justify-center gap-1 h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition shadow-2xs cursor-pointer active:scale-95"
+            title="Toggle Comfortable / Compact High-Density ERP View" aria-label="Toggle UI Density Mode">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            <span id="headerDensityToggleLabel" class="hidden 2xl:inline">Compact</span>
+          </button>
 
           <!-- Dark / Light Theme Toggle Button -->
           <button id="themeToggleBtn" type="button"
@@ -1452,6 +1533,43 @@
     <datalist id="propertyMasterUnitsDatalist"></datalist>
     <datalist id="propertyBuildingsDatalist"></datalist>
 
+    <!-- Guided End-to-End Lifecycle Workflow Stepper (1-Click Navigation + Live Counts) -->
+    <div id="guidedWorkflowStepper"
+      class="mb-3 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex items-center gap-1.5 overflow-x-auto scrollbar-none print:hidden">
+      <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 whitespace-nowrap pr-1 hidden sm:inline">Workflow</span>
+      <button type="button" data-wf-tab="properties" onclick="switchTab('properties')"
+        class="wf-step-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-700 dark:hover:text-indigo-300 transition whitespace-nowrap cursor-pointer">
+        <span class="w-4 h-4 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-black flex items-center justify-center">1</span>
+        <span>Properties</span>
+        <span id="wfStepPropCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+      </button>
+      <span class="text-slate-300 dark:text-slate-700 text-xs select-none">›</span>
+      <button type="button" data-wf-tab="tenants" onclick="switchTab('tenants')"
+        class="wf-step-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-700 dark:hover:text-indigo-300 transition whitespace-nowrap cursor-pointer">
+        <span class="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-black flex items-center justify-center">2</span>
+        <span>Tenants</span>
+        <span id="wfStepTenantCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+      </button>
+      <span class="text-slate-300 dark:text-slate-700 text-xs select-none">›</span>
+      <button type="button" data-wf-tab="agreements" onclick="switchTab('agreements')"
+        class="wf-step-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-700 dark:hover:text-indigo-300 transition whitespace-nowrap cursor-pointer">
+        <span class="w-4 h-4 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[10px] font-black flex items-center justify-center">3</span>
+        <span>Agreements</span>
+      </button>
+      <span class="text-slate-300 dark:text-slate-700 text-xs select-none">›</span>
+      <button type="button" data-wf-tab="gst" onclick="switchTab('gst')"
+        class="wf-step-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-700 dark:hover:text-indigo-300 transition whitespace-nowrap cursor-pointer">
+        <span class="w-4 h-4 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[10px] font-black flex items-center justify-center">4</span>
+        <span>GST Invoices</span>
+        <span id="wfStepGstCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+      </button>
+      <span class="text-slate-300 dark:text-slate-700 text-xs select-none">›</span>
+      <button type="button" data-wf-tab="reports" onclick="switchTab('reports')"
+        class="wf-step-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-700 dark:hover:text-indigo-300 transition whitespace-nowrap cursor-pointer">
+        <span class="w-4 h-4 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-[10px] font-black flex items-center justify-center">5</span>
+        <span>Reports &amp; Audit</span>
+      </button>
+    </div>
 
     <!-- =========================================================
          TAB 1: DASHBOARD & TENANT-WISE TRACK RECORD
@@ -1609,7 +1727,7 @@
           class="bg-white dark:bg-slate-900 rounded-xl p-2.5 sm:p-3 border border-slate-200/90 dark:border-slate-800/90 border-l-4 border-l-blue-500 shadow-2xs hover:shadow-md hover:-translate-y-0.5 hover:border-blue-400 transition-all duration-150 flex flex-col justify-between cursor-pointer group">
           <div class="flex items-center justify-between gap-1">
             <span
-              class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+              class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors whitespace-nowrap">
               <span
                 class="w-5 h-5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-200/60 dark:border-blue-800/60">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1620,7 +1738,7 @@
               Rent Roll
             </span>
             <span id="kpiRentRollPeriodBadge"
-              class="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800 shrink-0 whitespace-nowrap">
+              class="text-[9.5px] px-1.5 py-0.2 rounded-full font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800 truncate max-w-[110px]">
               FY 2026-27 Demand
             </span>
           </div>
@@ -2099,7 +2217,207 @@
             <!-- Dynamically populated month mini-cards -->
           </div>
         </div>
+      </section>
 
+      <!-- 4.5 Expired Long-Term Leases, Commercial vs Residential Ageing & 90-Day Daily Auto-Email Engine -->
+      <section id="dashLeaseExpiryAgeingSection" aria-label="Expired Long-Term Leases and Commercial vs Residential Ageing"
+        class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
+        <!-- Section Header + Daily Auto-Email Controls -->
+        <div
+          class="px-3.5 sm:px-4 py-2.5 border-b border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-r from-rose-50/60 via-white to-indigo-50/40 dark:from-rose-950/25 dark:via-slate-900 dark:to-indigo-950/25 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 min-w-0 flex-wrap">
+            <div
+              class="w-7 h-7 rounded-lg bg-gradient-to-tr from-rose-600 to-amber-600 text-white flex items-center justify-center text-xs shadow-2xs shrink-0">
+              ⏳
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Long-Term Lease Expiry &amp; Commercial / Residential Ageing
+                </h2>
+                <span id="dashExpiredLongTermCountBadge"
+                  class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border border-rose-300/80 dark:border-rose-800 whitespace-nowrap">
+                  0 Expired Long-Term
+                </span>
+                <span id="dashExpiring90CountBadge"
+                  class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800 whitespace-nowrap">
+                  0 Expiring ≤90d
+                </span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                Tracks expired long-term leases (≥12 mo), Commercial vs. Residential ageing buckets &amp; daily auto-emails to both Tenant &amp; Landlord 90 days before expiry.
+              </p>
+            </div>
+          </div>
+
+          <!-- Daily 90-Day Dual-Party Auto-Email Controls -->
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap ml-auto">
+            <label for="dashAutoEmailToggle"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer select-none"
+              title="Automatically email BOTH Tenant and Landlord every day starting 90 days before lease expiry">
+              <input id="dashAutoEmailToggle" type="checkbox" checked
+                onchange="setLeaseAutoEmailEnabled(this.checked)"
+                class="w-3.5 h-3.5 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+              <span>Auto-Email Daily (≤90d)</span>
+            </label>
+
+            <span id="dashAutoEmailStatusBadge"
+              class="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 whitespace-nowrap">
+              ● Active · Sent Today: 0
+            </span>
+
+            <button type="button" id="dashRunAutoEmailNowBtn"
+              onclick="runDailyLeaseExpiryAutoEmails({ force: true })"
+              class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer active:scale-95 whitespace-nowrap"
+              title="Run daily dual-party lease expiry reminder dispatch now">
+              <span>✉️</span>
+              <span>Send Reminders Now</span>
+            </button>
+
+            <button type="button" id="dashToggleEmailLogBtn"
+              onclick="toggleLeaseAutoEmailLogDrawer()"
+              class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition shadow-2xs cursor-pointer whitespace-nowrap">
+              📋 Log (<span id="dashAutoEmailLogCount">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Body Grid: Commercial vs Residential Ageing Summary + 7-Bucket Ageing Matrix -->
+        <div class="p-3 sm:p-4 space-y-3">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+            <!-- Left 4 cols: Commercial & Residential Ageing Cards -->
+            <div class="xl:col-span-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2.5">
+              <!-- Commercial Ageing Summary Card -->
+              <div id="dashCommercialAgeingCard"
+                class="p-3 rounded-xl bg-gradient-to-br from-indigo-50/80 via-white to-slate-50 dark:from-indigo-950/35 dark:via-slate-900 dark:to-slate-900 border border-indigo-200/80 dark:border-indigo-800/60 flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+                    <span>🏢</span> <span>Commercial Lease Ageing</span>
+                  </span>
+                  <span id="dashCommTotalBadge"
+                    class="text-[10px] font-bold px-2 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                    0 Leases
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center">
+                  <div class="p-1.5 rounded-lg bg-white/90 dark:bg-slate-800/80 border border-rose-200/70 dark:border-rose-900/50">
+                    <span class="block text-[9px] font-bold uppercase text-rose-600 dark:text-rose-400">Expired LT</span>
+                    <strong id="dashCommExpiredLtVal" class="text-sm font-black text-rose-700 dark:text-rose-300 tabular-nums-erp">0</strong>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-white/90 dark:bg-slate-800/80 border border-amber-200/70 dark:border-amber-900/50">
+                    <span class="block text-[9px] font-bold uppercase text-amber-600 dark:text-amber-400">Due ≤90d</span>
+                    <strong id="dashCommExpiring90Val" class="text-sm font-black text-amber-700 dark:text-amber-300 tabular-nums-erp">0</strong>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-white/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+                    <span class="block text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Rent Risk</span>
+                    <strong id="dashCommRentRiskVal" class="text-xs font-black text-slate-900 dark:text-white tabular-nums-erp">₹0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Residential Ageing Summary Card -->
+              <div id="dashResidentialAgeingCard"
+                class="p-3 rounded-xl bg-gradient-to-br from-emerald-50/80 via-white to-slate-50 dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
+                    <span>🏠</span> <span>Residential Lease Ageing</span>
+                  </span>
+                  <span id="dashResTotalBadge"
+                    class="text-[10px] font-bold px-2 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                    0 Leases
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center">
+                  <div class="p-1.5 rounded-lg bg-white/90 dark:bg-slate-800/80 border border-rose-200/70 dark:border-rose-900/50">
+                    <span class="block text-[9px] font-bold uppercase text-rose-600 dark:text-rose-400">Expired LT</span>
+                    <strong id="dashResExpiredLtVal" class="text-sm font-black text-rose-700 dark:text-rose-300 tabular-nums-erp">0</strong>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-white/90 dark:bg-slate-800/80 border border-amber-200/70 dark:border-amber-900/50">
+                    <span class="block text-[9px] font-bold uppercase text-amber-600 dark:text-amber-400">Due ≤90d</span>
+                    <strong id="dashResExpiring90Val" class="text-sm font-black text-amber-700 dark:text-amber-300 tabular-nums-erp">0</strong>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-white/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+                    <span class="block text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Rent Risk</span>
+                    <strong id="dashResRentRiskVal" class="text-xs font-black text-slate-900 dark:text-white tabular-nums-erp">₹0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 8 cols: 7-Bucket Commercial vs Residential Ageing Matrix -->
+            <div class="xl:col-span-8 rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 flex flex-col">
+              <div class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-slate-800 dark:text-slate-200">
+                  📊 Lease Expiry Ageing Matrix (Commercial vs. Residential)
+                </span>
+                <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">Click any ageing row to filter agreements below</span>
+              </div>
+              <div class="overflow-x-auto flex-1">
+                <table id="dashLeaseAgeingMatrixTable" class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-slate-100/80 dark:bg-slate-800/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                      <th class="py-1.5 px-2.5">Ageing Bucket</th>
+                      <th class="py-1.5 px-2.5 text-center">🏢 Commercial</th>
+                      <th class="py-1.5 px-2.5 text-center">🏠 Residential</th>
+                      <th class="py-1.5 px-2.5 text-center">Long-Term</th>
+                      <th class="py-1.5 px-2.5 text-right">Monthly Rent</th>
+                      <th class="py-1.5 px-2.5 text-center">Auto-Email</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashLeaseAgeingMatrixBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-[11px]">
+                    <!-- Populated via renderDashboardLeaseExpiryAndAgeing() -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Bar for Expired Long-Term & 90-Day Watchlist -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <div id="dashLeaseAgeingFilterGroup" class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-lease-filter="alerts" onclick="setDashboardLeaseAgeingFilter('alerts')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs cursor-pointer transition">
+                All Alerts
+              </button>
+              <button type="button" data-lease-filter="expired_long_term" onclick="setDashboardLeaseAgeingFilter('expired_long_term')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 cursor-pointer transition">
+                🔴 Expired Long-Term
+              </button>
+              <button type="button" data-lease-filter="expiring_90" onclick="setDashboardLeaseAgeingFilter('expiring_90')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 cursor-pointer transition">
+                ⏳ Expiring ≤90 Days
+              </button>
+              <button type="button" data-lease-filter="commercial" onclick="setDashboardLeaseAgeingFilter('commercial')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 cursor-pointer transition">
+                🏢 Commercial
+              </button>
+              <button type="button" data-lease-filter="residential" onclick="setDashboardLeaseAgeingFilter('residential')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 cursor-pointer transition">
+                🏠 Residential
+              </button>
+            </div>
+            <span id="dashLeaseBucketActiveTag" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"></span>
+          </div>
+
+          <!-- Expired Long-Term & 90-Day Watchlist Table -->
+          <div id="dashExpiredLeaseTableContainer" class="rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+            <!-- Populated via renderDashboardLeaseExpiryAndAgeing() -->
+          </div>
+
+          <!-- Collapsible Daily Auto-Email Dispatch Log Drawer -->
+          <div id="dashAutoEmailLogDrawer"
+            class="hidden rounded-xl border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/40 dark:bg-indigo-950/20 overflow-hidden">
+            <div class="px-3 py-2 border-b border-indigo-200/70 dark:border-indigo-800/60 flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-indigo-950 dark:text-indigo-200">
+                📬 Daily Dual-Party Auto-Email Dispatch History (Tenant + Landlord)
+              </span>
+              <button type="button" onclick="toggleLeaseAutoEmailLogDrawer()"
+                class="text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">✕ Close</button>
+            </div>
+            <div id="dashAutoEmailLogBody" class="max-h-56 overflow-y-auto divide-y divide-indigo-100 dark:divide-indigo-900/50 text-xs custom-scrollbar">
+              <!-- Populated via renderDashboardLeaseExpiryAndAgeing() -->
+            </div>
+          </div>
         </div>
       </section>
 
@@ -2133,16 +2451,18 @@
             <!-- Search Input (260-300px) -->
             <div class="relative flex-1 md:w-72">
               <input type="text" id="dashSearchInput" placeholder="Search flat, tenant, phone... (/)"
-                class="w-full pl-7 pr-11 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-indigo-500 shadow-2xs" />
+                class="w-full pl-7 pr-16 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-indigo-500 shadow-2xs" />
               <span class="absolute left-2 top-1.5 text-slate-400">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </span>
+              <button type="button" id="dashSearchClearBtn"
+                class="hidden absolute right-11 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 text-[10px] font-bold flex items-center justify-center cursor-pointer transition"
+                title="Clear dashboard search" aria-label="Clear dashboard search">✕</button>
               <kbd
-                class="absolute right-1.5 top-1 text-[9px] font-mono px-1 py-0.2 rounded border border-slate-200 dark:border-slate-700 text-slate-400 bg-slate-50 dark:bg-slate-800 pointer-events-none">Ctrl
-                K</kbd>
+                class="absolute right-1.5 top-1 text-[9px] font-mono px-1 py-0.2 rounded border border-slate-200 dark:border-slate-700 text-slate-400 bg-slate-50 dark:bg-slate-800 pointer-events-none">/</kbd>
             </div>
 
             <!-- Sort Dropdown -->
@@ -2265,6 +2585,11 @@
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+            <button type="button" id="pmFormCollapseToggleBtn"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer"
+              title="Minimize or expand property registration form">
+              <span>▲ Minimize Form</span>
+            </button>
             <button type="button" id="toggleBulkGenBtn"
               class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-[11px] font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2275,6 +2600,7 @@
             </button>
           </div>
         </div>
+        <div id="pmFormCollapsibleBody">
 
         <!-- Bulk Multi-Flat Generator (Quick creation for multiple flats in a location like Sagarpur) -->
         <div id="bulkFlatGeneratorCard"
@@ -2513,15 +2839,22 @@
               <span>Units registered will be categorized under their Building / Location property. Rent &amp; security
                 deposit are managed under Tenant Master.</span>
             </div>
-            <button type="submit"
-              class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-bold transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Save Flat to Location</span>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="pmResetBtn" onclick="resetPropertyMasterForm()"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition shadow-2xs cursor-pointer">
+                ↺ Reset
+              </button>
+              <button type="submit" id="pmSubmitBtn"
+                class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-bold transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Save Flat to Location</span>
+              </button>
+            </div>
           </div>
         </form>
+        </div>
       </section>
 
       <!-- Property Master Directory List Categorized by Location -->
@@ -2554,16 +2887,16 @@
         </div>
 
         <!-- Location Filter Tabs in Property Master -->
-        <div class="px-6 py-3 bg-slate-100/70 border-b border-slate-200 flex flex-wrap items-center gap-1.5"
+        <div class="px-6 py-3 bg-slate-100/70 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-1.5"
           id="pmLocationFilterGroup"></div>
 
         <div id="propertyMasterListContainer" class="p-4 sm:p-6 space-y-6"></div>
       </section>
 
       <!-- MCD Property Tax Management Section (Delhi / NCR) -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div
-          class="px-6 py-4 border-b border-slate-200 bg-purple-50/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-purple-50/40 dark:bg-purple-950/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <div class="flex items-center gap-2">
               <span class="p-1 rounded bg-purple-100 text-purple-700">
@@ -5342,8 +5675,6 @@
       </div>
     </div>
 
-    </div>
-
 
     <!-- =========================================================
          TAB 7: GST TAX INVOICES & MONTHLY DISPATCH STUDIO
@@ -7801,11 +8132,11 @@
 
           <!-- Channel Delivery Action Buttons -->
           <div id="authOtpDeliveryActions" class="space-y-1.5 pt-1">
-            <a id="authOtpWhatsAppBtn" href="#" target="_blank"
+            <a id="authOtpWhatsAppBtn" href="#" target="_blank" rel="noopener noreferrer"
               class="hidden w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition cursor-pointer">
               <span>💬 Open WhatsApp to Receive OTP</span>
             </a>
-            <a id="authOtpEmailBtn" href="#" target="_blank"
+            <a id="authOtpEmailBtn" href="#" target="_blank" rel="noopener noreferrer"
               class="hidden w-full py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] text-indigo-700 font-bold text-xs flex items-center justify-center gap-2 border border-indigo-200 transition cursor-pointer">
               <span>✉️ Open Email App to Check OTP</span>
             </a>
@@ -9971,7 +10302,9 @@
         activePartialPayPropId: null,
         activePartialPayCycle: null,
         editingInstallmentIndex: null,
-        customAgreementClauses: []
+        customAgreementClauses: [],
+        leaseAgeingFilter: "alerts", // 'alerts' | 'expired_long_term' | 'expiring_90' | 'commercial' | 'residential'
+        leaseAgeingBucketFilter: null // null or bucket id
       };
 
       // --- UTILITY: NUMBER TO INDIAN RUPEE WORDS ---
@@ -10311,18 +10644,6 @@
         return false;
       }
 
-      function evaluatePasswordStrength(password) {
-        const pwd = String(password || "");
-        let score = 0;
-        if (pwd.length >= 6) score += 25;
-        if (pwd.length >= 10) score += 25;
-        if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score += 20;
-        if (/[0-9]/.test(pwd)) score += 15;
-        if (/[^A-Za-z0-9]/.test(pwd)) score += 15;
-        const label = score >= 80 ? "Strong (Enterprise)" : score >= 50 ? "Good" : score >= 25 ? "Fair (Min 6 chars)" : "Too Short";
-        return { score: Math.min(100, score), label };
-      }
-
       function createSessionSecurityMeta() {
         let token = "sec_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
         try {
@@ -10341,32 +10662,7 @@
 
       window.hashPasswordSync = hashPasswordSync;
       window.verifyPasswordSync = verifyPasswordSync;
-      window.evaluatePasswordStrength = evaluatePasswordStrength;
       window.authRateLimiter = authRateLimiter;
-
-      function getStoredAccounts() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY_AUTH_ACCOUNTS);
-          if (raw) return JSON.parse(raw);
-        } catch (e) { }
-        return [
-          {
-            id: DEFAULT_AUTH_LANDLORD.id,
-            name: DEFAULT_AUTH_LANDLORD.name,
-            email: DEFAULT_AUTH_LANDLORD.email,
-            phone: DEFAULT_AUTH_LANDLORD.phone,
-            password: "password123",
-            role: DEFAULT_AUTH_LANDLORD.role,
-            verified: true
-          }
-        ];
-      }
-
-      function saveStoredAccounts(accs) {
-        try {
-          localStorage.setItem(STORAGE_KEY_AUTH_ACCOUNTS, JSON.stringify(accs));
-        } catch (e) { }
-      }
 
       // ====================================================================
       // 🛡️ MULTI-USER MANAGEMENT & ADMIN-CONTROLLED PERMISSION MATRIX (RBAC)
@@ -10510,7 +10806,7 @@
             name: DEFAULT_AUTH_LANDLORD.name,
             email: DEFAULT_AUTH_LANDLORD.email,
             phone: DEFAULT_AUTH_LANDLORD.phone,
-            password: "password123",
+            password: hashPasswordSync("password123", DEFAULT_AUTH_LANDLORD.email),
             role: "Super Admin",
             department: "Executive",
             status: "Active",
@@ -10526,7 +10822,7 @@
             name: "Priya Patel",
             email: "priya.patel@rentals.com",
             phone: "9820011223",
-            password: "password123",
+            password: hashPasswordSync("password123", "priya.patel@rentals.com"),
             role: "Manager",
             department: "Operations",
             status: "Active",
@@ -10541,7 +10837,7 @@
             name: "Amit Verma",
             email: "amit.finance@rentals.com",
             phone: "9876543210",
-            password: "password123",
+            password: hashPasswordSync("password123", "amit.finance@rentals.com"),
             role: "Accountant",
             department: "Finance",
             status: "Active",
@@ -10556,7 +10852,7 @@
             name: "Rohit Deshmukh",
             email: "rohit.audit@rentals.com",
             phone: "9811122334",
-            password: "password123",
+            password: hashPasswordSync("password123", "rohit.audit@rentals.com"),
             role: "Viewer / Read Only",
             department: "Audit & Compliance",
             status: "Active",
@@ -13092,8 +13388,14 @@
           if (!isSilent) showSupabaseFeedback("⬆️ Pushing local data to Supabase...", "info");
           updateSupabaseUIStatus("syncing");
 
-          // 1. Properties
-          const propRows = (state.properties || []).map(p => ({
+          const isSchemaMismatchError = (err) => {
+            if (!err) return false;
+            const msg = String(err.message || "").toLowerCase();
+            return msg.includes("column") || err.code === "PGRST204" || err.code === "42703";
+          };
+
+          // 1. Properties (full-field + graceful legacy schema fallback)
+          const propCoreRows = (state.properties || []).map(p => ({
             id: p.id,
             building: p.building || "Sagarpur",
             name: p.name || "",
@@ -13104,13 +13406,24 @@
             upic: p.upic || "",
             meter_no: p.meterNo || p.meter_no || ""
           }));
+          const propRows = (state.properties || []).map((p, idx) => ({
+            ...propCoreRows[idx],
+            building_type: p.buildingType || p.building_type || "Residential",
+            super_area: Number(p.superArea || p.super_area) || 0,
+            carpet_area: Number(p.carpetArea || p.carpet_area) || 0,
+            common_area: Number(p.commonArea || p.common_area) || 0
+          }));
           if (propRows.length > 0) {
-            const { error: pErr } = await supabaseClient.from("properties").upsert(propRows);
+            let { error: pErr } = await supabaseClient.from("properties").upsert(propRows);
+            if (isSchemaMismatchError(pErr)) {
+              const retryRes = await supabaseClient.from("properties").upsert(propCoreRows);
+              pErr = retryRes.error;
+            }
             if (pErr) throw pErr;
           }
 
-          // 2. Tenants
-          const tenantRows = (state.tenants || []).map(t => ({
+          // 2. Tenants (full B2B/GST/CAM fields + graceful legacy schema fallback)
+          const tenantCoreRows = (state.tenants || []).map(t => ({
             id: t.id,
             unit: t.unit || "",
             name: t.name || "",
@@ -13124,8 +13437,20 @@
             tenant_id_number: t.tenantIdNumber || t.tenant_id_number || "",
             perm_address: t.permAddress || t.perm_address || ""
           }));
+          const tenantRows = (state.tenants || []).map((t, idx) => ({
+            ...tenantCoreRows[idx],
+            is_b2b: Boolean(t.isB2B || t.is_b2b),
+            business_name: t.businessName || t.business_name || "",
+            gstin: t.gstin || "",
+            cam_amount: Number(t.camAmount !== undefined ? t.camAmount : t.cam_amount) || 0,
+            deposit: Number(t.deposit) || 0
+          }));
           if (tenantRows.length > 0) {
-            const { error: tErr } = await supabaseClient.from("tenants").upsert(tenantRows);
+            let { error: tErr } = await supabaseClient.from("tenants").upsert(tenantRows);
+            if (isSchemaMismatchError(tErr)) {
+              const retryRes = await supabaseClient.from("tenants").upsert(tenantCoreRows);
+              tErr = retryRes.error;
+            }
             if (tErr) throw tErr;
           }
 
@@ -13157,16 +13482,29 @@
             if (iErr) throw iErr;
           }
 
-          // 4. Landlord
+          // 4. Landlord (including GST statutory settings with graceful schema fallback)
           if (state.landlord) {
-            const { error: lErr } = await supabaseClient.from("landlord_settings").upsert({
+            const landlordCore = {
               id: "primary",
               name: state.landlord.name || "Rajesh Sharma",
               pan: state.landlord.pan || "ABCPS1234D",
               phone: state.landlord.phone || "",
               email: state.landlord.email || "abcltd9925@gmail.com",
               address: state.landlord.address || ""
-            });
+            };
+            const landlordFull = {
+              ...landlordCore,
+              gstin: state.landlord.gstin || "07AAAAA0000A1Z5",
+              trade_name: state.landlord.tradeName || "",
+              state: state.landlord.state || "07 - Delhi",
+              sac_code: state.landlord.sacCode || "997212",
+              is_gst_registered: state.landlord.isGstRegistered !== false
+            };
+            let { error: lErr } = await supabaseClient.from("landlord_settings").upsert(landlordFull);
+            if (isSchemaMismatchError(lErr)) {
+              const retryRes = await supabaseClient.from("landlord_settings").upsert(landlordCore);
+              lErr = retryRes.error;
+            }
             if (lErr) throw lErr;
           }
 
@@ -13486,6 +13824,27 @@
 
       // --- TAB SWITCHING LOGIC (9 TABS - RBAC ENFORCED ENTERPRISE SAAS) ---
       function switchTab(tabId) {
+        const tabs = ["dashboard", "properties", "tenants", "agreements", "reports", "police", "gst", "schedules", "users"];
+        const aliasMap = {
+          tabviewdashboard: "dashboard",
+          tabviewproperties: "properties",
+          tabviewtenants: "tenants",
+          tabviewagreements: "agreements",
+          tabviewreports: "reports",
+          tabviewpolice: "police",
+          tabviewgst: "gst",
+          tabviewschedules: "schedules",
+          tabviewusers: "users"
+        };
+        const rawKey = String(tabId || "").trim().replace(/^#/, "").toLowerCase();
+        if (aliasMap[rawKey]) {
+          tabId = aliasMap[rawKey];
+        } else if (tabs.includes(rawKey)) {
+          tabId = rawKey;
+        } else {
+          tabId = "dashboard";
+        }
+
         // Enforce RBAC Permission Gating
         if (typeof hasPermission === "function" && !hasPermission(tabId, "view")) {
           if (typeof showAccessDeniedModal === "function") {
@@ -13493,8 +13852,6 @@
           }
           return false;
         }
-
-        const tabs = ["dashboard", "properties", "tenants", "agreements", "reports", "police", "gst", "schedules", "users"];
         const viewMap = {
           dashboard: "tabViewDashboard",
           properties: "tabViewProperties",
@@ -13586,6 +13943,19 @@
         }
         if (tabId === "users" && typeof renderUsersTab === "function") {
           renderUsersTab();
+        }
+
+        // Sync Guided Workflow Stepper active pill highlight
+        const wfStepper = document.getElementById("guidedWorkflowStepper");
+        if (wfStepper && typeof wfStepper.querySelectorAll === "function") {
+          wfStepper.querySelectorAll("[data-wf-tab]").forEach((pill) => {
+            const pTab = typeof pill.getAttribute === "function" ? pill.getAttribute("data-wf-tab") : pill["data-wf-tab"];
+            if (pTab === tabId) {
+              pill.className = "wf-step-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-2xs transition whitespace-nowrap cursor-pointer";
+            } else {
+              pill.className = "wf-step-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-700 dark:hover:text-indigo-300 transition whitespace-nowrap cursor-pointer";
+            }
+          });
         }
 
         if (window.state) {
@@ -15878,66 +16248,82 @@
         const activeFy = state.dashSelectedFy || "FY 2026-27";
         const cycles = getFinancialYearCycles(activeFy);
 
-        const totalProperties = Array.isArray(state.properties) && state.properties.length > 0 ? state.properties.length : 24;
+        const propsList = Array.isArray(state.properties) ? state.properties : [];
+        const totalProperties = propsList.length > 0 ? propsList.length : 24;
         const activeTenantsList = Array.isArray(state.tenants)
           ? state.tenants.filter((t) => t.status !== "Vacated")
           : [];
         const activeTenantCount = activeTenantsList.length > 0 ? activeTenantsList.length : 21;
 
-        return cycles.map((cycle, cIdx) => {
-          let planned = 0;
-          let actual = 0;
-          let occupiedUnitsInCycle = 0;
+        const isCurrentFy = activeFy === "FY 2026-27" || activeFy.includes("2026") || activeFy === "all";
 
-          if (activeFy === "FY 2026-27" || activeFy.includes("2026") || activeFy === "all") {
-            if (Array.isArray(state.properties)) {
-              state.properties.forEach((p) => {
-                const ledger = typeof generatePropertyLedgerData === "function" ? generatePropertyLedgerData(p.id) : null;
-                if (ledger && !ledger.isVacant && Array.isArray(ledger.rows)) {
-                  const row = ledger.rows.find((r) => r.cycle === cycle);
-                  if (row) {
-                    planned += Number(row.dueAmount) || 0;
-                    actual += Number(row.receivedAmount) || 0;
-                    occupiedUnitsInCycle++;
-                  }
+        // O(P) Single-Pass Precomputation: compute each property ledger AT MOST ONCE (12x speedup)
+        const cycleAgg = new Map();
+        let projectedPlanned = 0;
+        let projectedOccupied = 0;
+
+        if (isCurrentFy) {
+          const activeTenantByUnit = new Map();
+          activeTenantsList.forEach((t) => {
+            const uKey = (t.unit || "").trim().toLowerCase();
+            if (uKey && !activeTenantByUnit.has(uKey)) activeTenantByUnit.set(uKey, t);
+          });
+
+          const ledgerFn = (typeof window !== "undefined" && typeof window.generatePropertyLedgerData === "function")
+            ? window.generatePropertyLedgerData
+            : (typeof generatePropertyLedgerData === "function" ? generatePropertyLedgerData : null);
+
+          propsList.forEach((p) => {
+            const tenant = activeTenantByUnit.get((p.name || "").trim().toLowerCase());
+            if (tenant) {
+              projectedPlanned += Number(tenant.rent || p.rent || 12000);
+              projectedOccupied++;
+            }
+            const ledger = ledgerFn ? ledgerFn(p.id) : null;
+            if (ledger && !ledger.isVacant && Array.isArray(ledger.rows)) {
+              ledger.rows.forEach((row) => {
+                if (!row || !row.cycle) return;
+                let bucket = cycleAgg.get(row.cycle);
+                if (!bucket) {
+                  bucket = { planned: 0, actual: 0, occupied: 0 };
+                  cycleAgg.set(row.cycle, bucket);
                 }
+                bucket.planned += Number(row.dueAmount) || 0;
+                bucket.actual += Number(row.receivedAmount) || 0;
+                bucket.occupied++;
               });
             }
-
-            // For cycles after historical ledger (Nov 2026 to Mar 2027):
-            if (occupiedUnitsInCycle === 0) {
-              if (Array.isArray(state.properties) && state.properties.length > 0) {
-                state.properties.forEach((p) => {
-                  const tenant = (state.tenants || []).find(
-                    (t) => t.status !== "Vacated" && (t.unit || "").trim().toLowerCase() === (p.name || "").trim().toLowerCase()
-                  );
-                  if (tenant) {
-                    const due = Number(tenant.rent || p.rent || 12000);
-                    planned += due;
-                    actual += due;
-                    occupiedUnitsInCycle++;
-                  }
-                });
-              }
-              if (occupiedUnitsInCycle === 0) {
-                occupiedUnitsInCycle = Math.min(activeTenantCount, totalProperties);
-                planned = 294000;
-                actual = 294000;
-              }
+          });
+        } else if (Array.isArray(state.ledgerInstallments)) {
+          state.ledgerInstallments.forEach((inst) => {
+            if (!inst || !inst.cycle) return;
+            let bucket = cycleAgg.get(inst.cycle);
+            if (!bucket) {
+              bucket = { planned: 0, actual: 0, occupied: 0 };
+              cycleAgg.set(inst.cycle, bucket);
             }
-          } else {
-            // FY 2025-26 and FY 2024-25: Dummy data removed (0 unless real ledger installments exist)
-            occupiedUnitsInCycle = 0;
-            planned = 0;
-            actual = 0;
-            if (Array.isArray(state.ledgerInstallments)) {
-              state.ledgerInstallments.forEach((inst) => {
-                if (inst && inst.cycle === cycle) {
-                  planned += Number(inst.dueAmount) || 0;
-                  actual += Number(inst.receivedAmount) || 0;
-                  occupiedUnitsInCycle++;
-                }
-              });
+            bucket.planned += Number(inst.dueAmount) || 0;
+            bucket.actual += Number(inst.receivedAmount) || 0;
+            bucket.occupied++;
+          });
+        }
+
+        return cycles.map((cycle) => {
+          const bucket = cycleAgg.get(cycle);
+          let planned = bucket ? bucket.planned : 0;
+          let actual = bucket ? bucket.actual : 0;
+          let occupiedUnitsInCycle = bucket ? bucket.occupied : 0;
+
+          if (isCurrentFy && occupiedUnitsInCycle === 0) {
+            // For cycles after historical ledger (Nov 2026 to Mar 2027)
+            if (projectedOccupied > 0) {
+              planned = projectedPlanned;
+              actual = projectedPlanned;
+              occupiedUnitsInCycle = projectedOccupied;
+            } else {
+              occupiedUnitsInCycle = Math.min(activeTenantCount, totalProperties);
+              planned = 294000;
+              actual = 294000;
             }
           }
 
@@ -16362,13 +16748,17 @@
             }
           }
 
-          // Position tooltip relative to SVG percentages
+          // Position tooltip relative to SVG percentages (clamped to avoid top/edge clipping)
           if (wrapper) {
-            const svgXPercent = (ap.x / width) * 100;
-            const svgYPercent = (Math.min(ap.y, pp.y) / height) * 100;
+            const rawX = (ap.x / width) * 100;
+            const rawY = (Math.min(ap.y, pp.y) / height) * 100;
+            const svgXPercent = Math.min(84, Math.max(16, rawX));
+            const flipBelow = rawY < 48;
+            const svgYPercent = flipBelow ? Math.min(18, Math.max(4, rawY + 3)) : Math.max(22, rawY - 4);
 
             tooltipEl.style.left = `${svgXPercent}%`;
             tooltipEl.style.top = `${svgYPercent}%`;
+            tooltipEl.style.transform = flipBelow ? "translate(-50%, 2px)" : "translate(-50%, -105%)";
             tooltipEl.classList.remove("hidden");
           }
 
@@ -16550,15 +16940,17 @@
 
         if (dashLocGroup) {
           dashLocGroup.innerHTML = "";
+          const frag = typeof document.createDocumentFragment === "function" ? document.createDocumentFragment() : null;
+          const target = frag || dashLocGroup;
           const allBtn = document.createElement("button");
           allBtn.type = "button";
           allBtn.dataset.dashLoc = "all";
           allBtn.className = `px-3 py-1 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer shadow-2xs ${state.dashLocationFilter === "all"
               ? "bg-indigo-600 text-white"
-              : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-100"
+              : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
             }`;
           allBtn.textContent = `All (${state.properties.length})`;
-          dashLocGroup.appendChild(allBtn);
+          target.appendChild(allBtn);
 
           buildingCounts.forEach((cnt, b) => {
             const btn = document.createElement("button");
@@ -16566,11 +16958,12 @@
             btn.dataset.dashLoc = b;
             btn.className = `px-3 py-1 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer shadow-2xs ${state.dashLocationFilter === b
                 ? "bg-indigo-600 text-white font-bold"
-                : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-100"
+                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
               }`;
             btn.textContent = `📍 ${b} (${cnt})`;
-            dashLocGroup.appendChild(btn);
+            target.appendChild(btn);
           });
+          if (frag) dashLocGroup.appendChild(frag);
         }
 
         if (dashBadge) {
@@ -16768,12 +17161,12 @@
         // RENDER: TABLE VIEW OR CARDS VIEW
         if (state.dashViewMode === "table") {
           const wrapper = document.createElement("div");
-          // Scroll-free responsive container: zero horizontal scrollbar on standard displays
-          wrapper.className = "rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden overflow-y-auto max-h-[220px] sm:max-h-[250px] xl:max-h-[280px] custom-scrollbar";
+          // Scroll-free responsive container with generous vertical viewport for portfolio visibility
+          wrapper.className = "rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden overflow-y-auto max-h-[340px] sm:max-h-[420px] xl:max-h-[520px] custom-scrollbar";
 
           let tableHtml = `
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-600 sticky top-0 z-10 backdrop-blur-xs">
+              <thead class="bg-slate-100/95 dark:bg-slate-800/95 border-b border-slate-200 dark:border-slate-700 text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 sticky top-0 z-10 backdrop-blur-xs">
                 <tr>
                   <th class="py-2.5 px-3 text-center w-12 shrink-0 whitespace-nowrap">#</th>
                   <th class="py-2.5 px-3 text-left w-[20%] whitespace-nowrap">Flat / Unit</th>
@@ -17583,30 +17976,33 @@
           }
         }
 
-        // Render Property Master Location Filter Tabs
+        // Render Property Master Location Filter Tabs (batched via DocumentFragment)
         if (filterGroup) {
           filterGroup.innerHTML = "";
+          const pmFrag = typeof document.createDocumentFragment === "function" ? document.createDocumentFragment() : null;
+          const pmTarget = pmFrag || filterGroup;
           const allBtn = document.createElement("button");
           allBtn.type = "button";
           allBtn.dataset.pmLoc = "all";
-          allBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${state.pmLocationFilter === "all"
+          allBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${state.pmLocationFilter === "all"
               ? "bg-indigo-600 text-white shadow-xs"
-              : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-200"
+              : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700"
             }`;
-          allBtn.innerHTML = `<span>🏢 All Locations</span> <span class="px-1.5 py-0.2 rounded-full text-[10px] ${state.pmLocationFilter === "all" ? "bg-indigo-700 text-white" : "bg-slate-200 text-slate-700"}">${totalFlats}</span>`;
-          filterGroup.appendChild(allBtn);
+          allBtn.innerHTML = `<span>🏢 All Locations</span> <span class="px-1.5 py-0.2 rounded-full text-[10px] ${state.pmLocationFilter === "all" ? "bg-indigo-700 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"}">${totalFlats}</span>`;
+          pmTarget.appendChild(allBtn);
 
           buildingsMap.forEach((flatsList, bName) => {
             const locBtn = document.createElement("button");
             locBtn.type = "button";
             locBtn.dataset.pmLoc = bName;
-            locBtn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${state.pmLocationFilter === bName
+            locBtn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${state.pmLocationFilter === bName
                 ? "bg-indigo-600 text-white shadow-xs font-bold"
-                : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-200"
+                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700"
               }`;
-            locBtn.innerHTML = `<span>📍 ${escapeHtml(bName)}</span> <span class="px-1.5 py-0.2 rounded-full text-[10px] ${state.pmLocationFilter === bName ? "bg-indigo-700 text-white" : "bg-slate-200 text-slate-700"}">${flatsList.length}</span>`;
-            filterGroup.appendChild(locBtn);
+            locBtn.innerHTML = `<span>📍 ${escapeHtml(bName)}</span> <span class="px-1.5 py-0.2 rounded-full text-[10px] ${state.pmLocationFilter === bName ? "bg-indigo-700 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"}">${flatsList.length}</span>`;
+            pmTarget.appendChild(locBtn);
           });
+          if (pmFrag) filterGroup.appendChild(pmFrag);
         }
 
         if (state.properties.length === 0) {
@@ -17858,9 +18254,18 @@
                                 </button>
                                 <button
                                   type="button"
+                                  data-action="pm-edit"
+                                  data-id="${p.id}"
+                                  class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-xs font-bold transition cursor-pointer"
+                                  title="Edit property details & area specifications"
+                                >
+                                  ✏️ Edit
+                                </button>
+                                <button
+                                  type="button"
                                   data-action="pm-draft-agreement"
                                   data-id="${p.id}"
-                                  class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+                                  class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition"
                                 >
                                   Agreement &rarr;
                                 </button>
@@ -18343,16 +18748,6 @@
           const months = Number(monthsInput.value) || 0;
           amtInput.value = Math.round(rent * months);
         }
-      }
-
-      function getPropertyAreaForUnit(unitName) {
-        if (!unitName || unitName.startsWith("Unassigned")) return 0;
-        const clean = unitName.trim().toLowerCase();
-        const prop = (state.properties || []).find(
-          (p) => (p.name || "").trim().toLowerCase() === clean
-        );
-        if (!prop) return 0;
-        return Number(prop.superArea) || Number(prop.carpetArea) || 0;
       }
 
       function recalculateTmB2bSqFtAndCam(source = "init") {
@@ -21724,6 +22119,13 @@
           if (propSelectContainer) propSelectContainer.classList.remove("hidden");
           if (propSelect) {
             propSelect.innerHTML = "";
+            const activeTenantByUnitRep = new Map();
+            (state.tenants || []).forEach((t) => {
+              if (t.status !== "Vacated") {
+                const uKey = (t.unit || "").trim().toLowerCase();
+                if (uKey && !activeTenantByUnitRep.has(uKey)) activeTenantByUnitRep.set(uKey, t);
+              }
+            });
             const buildings = Array.from(new Set(state.properties.map((p) => p.building || "Sagarpur"))).sort();
             buildings.forEach((b) => {
               const grp = document.createElement("optgroup");
@@ -21732,9 +22134,7 @@
               bProps.forEach((p) => {
                 const opt = document.createElement("option");
                 opt.value = p.id;
-                const occTenant = state.tenants.find(
-                  (t) => t.status !== "Vacated" && (t.unit || "").trim().toLowerCase() === (p.name || "").trim().toLowerCase()
-                );
+                const occTenant = activeTenantByUnitRep.get((p.name || "").trim().toLowerCase());
                 opt.textContent = `${p.name} (${occTenant ? `🟢 ${occTenant.name}` : "⚠️ Vacant"})`;
                 if (!state.reportPropertyId && !state.properties.some((x) => x.id === state.reportPropertyId)) {
                   state.reportPropertyId = p.id;
@@ -22846,9 +23246,25 @@
         });
       }
 
+      // --- PERFORMANCE TELEMETRY TRACKER ---
+      const __rpmPerfMetrics = {
+        totalRenders: 0,
+        lastRenderMs: 0,
+        totalRenderMs: 0,
+        avgRenderMs: 0
+      };
+      let __agreementStudioInitialized = false;
+
       // --- ALL RENDER CALL ---
       function renderAll() {
+        const t0 = (typeof performance !== "undefined" && typeof performance.now === "function")
+          ? performance.now()
+          : Date.now();
+
         renderDashboardMetrics();
+        if (typeof renderDashboardLeaseExpiryAndAgeing === "function") {
+          renderDashboardLeaseExpiryAndAgeing();
+        }
         renderTenantList();
         renderMcdList();
         renderPropertyMasterDirectory();
@@ -22861,23 +23277,44 @@
         }
         syncPropertyDatalistAndSelect();
         syncTenantQuickSelects();
-        if (state.properties.length > 0) {
+        if (state.properties.length > 0 && (!__agreementStudioInitialized || state.activeTab === "agreements")) {
           populateAgreementStudioFromProperty(state.properties[0].id);
+          __agreementStudioInitialized = true;
         }
 
-        // Live Navigation Counter Badges
-        const navUnits = document.getElementById("navDashUnitCount");
-        if (navUnits) navUnits.textContent = state.properties.length;
-        const navProps = document.getElementById("navPropCount");
-        if (navProps) navProps.textContent = state.properties.length;
+        // Live Navigation & Guided Workflow Stepper Counter Badges
+        const propCount = state.properties.length;
         const activeTenantCount = state.tenants.filter(t => t.status !== "Vacated").length;
+        const gstCount = state.gstInvoices ? Object.keys(state.gstInvoices).length : 0;
+
+        const navUnits = document.getElementById("navDashUnitCount");
+        if (navUnits) navUnits.textContent = propCount;
+        const navProps = document.getElementById("navPropCount");
+        if (navProps) navProps.textContent = propCount;
         const navTenants = document.getElementById("navTenantCount");
         if (navTenants) navTenants.textContent = activeTenantCount;
         const navSchedules = document.getElementById("navSchedulesCount");
         if (navSchedules) navSchedules.textContent = activeTenantCount;
+
+        const wfPropBadge = document.getElementById("wfStepPropCount");
+        if (wfPropBadge) wfPropBadge.textContent = propCount;
+        const wfTenantBadge = document.getElementById("wfStepTenantCount");
+        if (wfTenantBadge) wfTenantBadge.textContent = activeTenantCount;
+        const wfGstBadge = document.getElementById("wfStepGstCount");
+        if (wfGstBadge) wfGstBadge.textContent = gstCount;
+
         if (typeof renderRentalSchedulesTab === "function") {
           renderRentalSchedulesTab();
         }
+
+        const t1 = (typeof performance !== "undefined" && typeof performance.now === "function")
+          ? performance.now()
+          : Date.now();
+        const elapsed = Math.max(0, Number((t1 - t0).toFixed(2)));
+        __rpmPerfMetrics.totalRenders++;
+        __rpmPerfMetrics.lastRenderMs = elapsed;
+        __rpmPerfMetrics.totalRenderMs += elapsed;
+        __rpmPerfMetrics.avgRenderMs = Number((__rpmPerfMetrics.totalRenderMs / __rpmPerfMetrics.totalRenders).toFixed(2));
       }
 
       // --- HELPER: HTML ESCAPE ---
@@ -22993,12 +23430,23 @@
           }
         } catch (e) {}
 
-        // Global Quick Search (⌘K / Ctrl+K)
+        // Global Quick Search (⌘K / Ctrl+K) & "/" Shortcut for Dashboard Search
         if (typeof window !== "undefined") {
           window.addEventListener("keydown", (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key && e.key.toLowerCase() === "k") {
               e.preventDefault();
               document.getElementById("globalAppSearchInput")?.focus();
+              return;
+            }
+            if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+              const activeTag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
+              if (!["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) {
+                const dashSearch = document.getElementById("dashSearchInput");
+                if (dashSearch && state.activeTab === "dashboard") {
+                  e.preventDefault();
+                  dashSearch.focus();
+                }
+              }
             }
           });
         }
@@ -23006,6 +23454,18 @@
         const globalSearchInput = document.getElementById("globalAppSearchInput");
         const globalSearchDropdown = document.getElementById("globalSearchDropdown");
         const globalResultsContainer = document.getElementById("globalSearchResultsContainer");
+
+        const OMNI_NAV_MODULES = [
+          { tab: "dashboard", label: "Dashboard & Executive KPIs", icon: "📊", keywords: "dashboard home kpi rent roll overview chart" },
+          { tab: "properties", label: "Property Master & Units", icon: "🏢", keywords: "property master flats buildings upic mcd units" },
+          { tab: "tenants", label: "Tenant Master & B2B Profiles", icon: "👥", keywords: "tenant master lease deposit b2b kyc pan aadhaar" },
+          { tab: "agreements", label: "Agreement Studio (Legal Docs)", icon: "📄", keywords: "agreement studio lease deed contract legal clauses" },
+          { tab: "reports", label: "Reports & Financial Exports", icon: "📈", keywords: "reports exports excel pdf ledger overdue vacancy" },
+          { tab: "police", label: "Police Verification Studio", icon: "🛡️", keywords: "police verification form tenant kyc delhi" },
+          { tab: "gst", label: "GST Tax Invoices & Credit Notes", icon: "🧾", keywords: "gst tax invoice credit note cam billing sac" },
+          { tab: "schedules", label: "Rental Escalation Schedules", icon: "📅", keywords: "rental schedules increment escalation cam" },
+          { tab: "users", label: "Users & RBAC Permission Matrix", icon: "🔐", keywords: "users permissions rbac roles admin audit" }
+        ];
 
         if (globalSearchInput && globalSearchDropdown && globalResultsContainer) {
           globalSearchInput.addEventListener("input", (e) => {
@@ -23016,23 +23476,50 @@
               return;
             }
 
+            const matchedModules = OMNI_NAV_MODULES.filter(m =>
+              m.label.toLowerCase().includes(q) || m.keywords.includes(q)
+            ).slice(0, 4);
+
             const matchedProps = (state.properties || []).filter(p =>
               (p.name && p.name.toLowerCase().includes(q)) ||
-              (p.building && p.building.toLowerCase().includes(q))
+              (p.building && p.building.toLowerCase().includes(q)) ||
+              (p.address && p.address.toLowerCase().includes(q)) ||
+              (p.upic && p.upic.toLowerCase().includes(q))
             ).slice(0, 4);
 
             const matchedTenants = (state.tenants || []).filter(t =>
               (t.name && t.name.toLowerCase().includes(q)) ||
               (t.unit && t.unit.toLowerCase().includes(q)) ||
-              (t.mobile && t.mobile.includes(q))
+              (t.mobile && t.mobile.includes(q)) ||
+              (t.businessName && t.businessName.toLowerCase().includes(q)) ||
+              (t.gstin && t.gstin.toLowerCase().includes(q))
+            ).slice(0, 4);
+
+            const allInvoices = state.gstInvoices ? Object.values(state.gstInvoices) : [];
+            const matchedInvoices = allInvoices.filter(inv =>
+              inv && (
+                (inv.invoiceNo && String(inv.invoiceNo).toLowerCase().includes(q)) ||
+                (inv.tenantName && String(inv.tenantName).toLowerCase().includes(q)) ||
+                (inv.unit && String(inv.unit).toLowerCase().includes(q)) ||
+                (inv.billingMonth && String(inv.billingMonth).toLowerCase().includes(q))
+              )
             ).slice(0, 4);
 
             let html = "";
-            if (matchedProps.length === 0 && matchedTenants.length === 0) {
-              html = `<div class="p-3 text-center text-slate-400 text-xs">No matching flats or tenants for "${escapeHtml(q)}".</div>`;
+            if (matchedModules.length === 0 && matchedProps.length === 0 && matchedTenants.length === 0 && matchedInvoices.length === 0) {
+              html = `<div class="p-3 text-center text-slate-400 text-xs">No matching modules, flats, tenants, or GST invoices for "${escapeHtml(q)}".</div>`;
             } else {
+              if (matchedModules.length > 0) {
+                html += `<div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1">Quick Navigation</div>`;
+                matchedModules.forEach(m => {
+                  html += `<button type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/50 flex items-center justify-between text-xs text-slate-800 dark:text-slate-200 cursor-pointer" onclick="switchTab('${m.tab}'); document.getElementById('globalSearchDropdown').classList.add('hidden');">
+                    <span class="font-bold">${m.icon} ${escapeHtml(m.label)}</span>
+                    <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">Open →</span>
+                  </button>`;
+                });
+              }
               if (matchedProps.length > 0) {
-                html += `<div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1">Flats / Units</div>`;
+                html += `<div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 mt-1">Flats / Units</div>`;
                 matchedProps.forEach(p => {
                   html += `<button type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between text-xs text-slate-800 dark:text-slate-200 cursor-pointer" onclick="switchTab('properties'); state.pmSearchQuery = '${escapeHtml(p.name)}'; renderPropertyMasterDirectory(); document.getElementById('globalSearchDropdown').classList.add('hidden');">
                     <span class="font-bold">🏢 ${escapeHtml(p.name)}</span>
@@ -23046,6 +23533,15 @@
                   html += `<button type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between text-xs text-slate-800 dark:text-slate-200 cursor-pointer" onclick="switchTab('tenants'); state.tmSearchQuery = '${escapeHtml(t.name)}'; renderTenantMaster(); document.getElementById('globalSearchDropdown').classList.add('hidden');">
                     <span class="font-bold">👤 ${escapeHtml(t.name)}</span>
                     <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold">${escapeHtml(t.unit || '')}</span>
+                  </button>`;
+                });
+              }
+              if (matchedInvoices.length > 0) {
+                html += `<div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 mt-1">GST Tax Invoices</div>`;
+                matchedInvoices.forEach(inv => {
+                  html += `<button type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center justify-between text-xs text-slate-800 dark:text-slate-200 cursor-pointer" onclick="switchTab('gst'); document.getElementById('globalSearchDropdown').classList.add('hidden');">
+                    <span class="font-bold font-mono">🧾 ${escapeHtml(inv.invoiceNo || '')}</span>
+                    <span class="text-[10px] text-teal-700 dark:text-teal-300 font-semibold">${escapeHtml(inv.tenantName || inv.unit || '')}</span>
                   </button>`;
                 });
               }
@@ -23269,12 +23765,27 @@
           });
         }
 
-        // Live Search Input in Dashboard
+        // Live Search Input in Dashboard + 1-Click Clear Button
         const dashSearchInput = document.getElementById("dashSearchInput");
+        const dashSearchClearBtn = document.getElementById("dashSearchClearBtn");
         if (dashSearchInput) {
           dashSearchInput.addEventListener("input", (e) => {
-            state.dashSearchQuery = e.target.value.trim().toLowerCase();
+            const val = (e.target.value || "").trim().toLowerCase();
+            state.dashSearchQuery = val;
+            if (dashSearchClearBtn && dashSearchClearBtn.classList) {
+              if (val) dashSearchClearBtn.classList.remove("hidden");
+              else dashSearchClearBtn.classList.add("hidden");
+            }
             renderTenantList();
+          });
+        }
+        if (dashSearchClearBtn) {
+          dashSearchClearBtn.addEventListener("click", () => {
+            if (dashSearchInput) dashSearchInput.value = "";
+            state.dashSearchQuery = "";
+            if (dashSearchClearBtn.classList) dashSearchClearBtn.classList.add("hidden");
+            renderTenantList();
+            if (dashSearchInput && typeof dashSearchInput.focus === "function") dashSearchInput.focus();
           });
         }
 
@@ -23287,20 +23798,20 @@
           });
         }
 
-        // View Mode Toggles: Table vs Cards
+        // View Mode Toggles: Table vs Cards (Dark Mode Safe)
         const dashViewTableBtn = document.getElementById("dashViewTableBtn");
         const dashViewCardsBtn = document.getElementById("dashViewCardsBtn");
         if (dashViewTableBtn && dashViewCardsBtn) {
           dashViewTableBtn.addEventListener("click", () => {
             state.dashViewMode = "table";
-            dashViewTableBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-900 shadow-2xs";
-            dashViewCardsBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+            dashViewTableBtn.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition flex items-center gap-1 bg-white dark:bg-slate-900 text-slate-950 dark:text-white shadow-2xs whitespace-nowrap cursor-pointer";
+            dashViewCardsBtn.className = "px-2.5 py-1 rounded-md text-[11px] font-medium transition flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white whitespace-nowrap cursor-pointer";
             renderTenantList();
           });
           dashViewCardsBtn.addEventListener("click", () => {
             state.dashViewMode = "cards";
-            dashViewCardsBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-900 shadow-2xs";
-            dashViewTableBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+            dashViewCardsBtn.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition flex items-center gap-1 bg-white dark:bg-slate-900 text-slate-950 dark:text-white shadow-2xs whitespace-nowrap cursor-pointer";
+            dashViewTableBtn.className = "px-2.5 py-1 rounded-md text-[11px] font-medium transition flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white whitespace-nowrap cursor-pointer";
             renderTenantList();
           });
         }
@@ -23755,7 +24266,70 @@
         document.getElementById("pmCarpetAreaInput")?.addEventListener("input", () => recalculatePropertyAreas("super_or_carpet"));
         document.getElementById("pmCommonAreaInput")?.addEventListener("input", () => recalculatePropertyAreas("common"));
 
-        // Add Property to Master Form (Pure Real Estate Asset Registration with Building / Location)
+        // Property Master Form Minimize/Expand Toggle
+        const pmCollapseBtn = document.getElementById("pmFormCollapseToggleBtn");
+        const pmCollapsibleBody = document.getElementById("pmFormCollapsibleBody");
+        if (pmCollapseBtn && pmCollapsibleBody) {
+          pmCollapseBtn.addEventListener("click", () => {
+            const isHidden = pmCollapsibleBody.classList.toggle("hidden");
+            pmCollapseBtn.innerHTML = isHidden ? "<span>▼ Expand Form</span>" : "<span>▲ Minimize Form</span>";
+          });
+        }
+
+        // 1-Click Property Master Edit & Reset Workflow
+        function resetPropertyMasterForm() {
+          state.editingPropertyId = null;
+          const formEl = document.getElementById("addPropertyMasterForm");
+          if (formEl && typeof formEl.reset === "function") formEl.reset();
+          const submitBtn = document.getElementById("pmSubmitBtn");
+          if (submitBtn) {
+            submitBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg><span>Save Flat to Location</span>`;
+          }
+        }
+
+        function loadPropertyIntoForm(propId) {
+          const prop = (state.properties || []).find((p) => p.id === propId);
+          if (!prop) return false;
+          state.editingPropertyId = prop.id;
+
+          if (pmCollapsibleBody && pmCollapsibleBody.classList.contains("hidden")) {
+            pmCollapsibleBody.classList.remove("hidden");
+            if (pmCollapseBtn) pmCollapseBtn.innerHTML = "<span>▲ Minimize Form</span>";
+          }
+
+          const setVal = (id, v) => {
+            const el = document.getElementById(id);
+            if (el) el.value = v !== undefined && v !== null ? String(v) : "";
+          };
+          setVal("pmBuildingInput", prop.building || "Sagarpur");
+          setVal("pmUnitInput", prop.name || "");
+          setVal("pmAddressInput", prop.address || "");
+          setVal("pmTypeInput", prop.type || "1 BHK Residential Flat");
+          setVal("pmBuildingTypeInput", prop.buildingType || "Residential");
+          setVal("pmSuperAreaInput", prop.superArea || "");
+          setVal("pmCarpetAreaInput", prop.carpetArea || "");
+          setVal("pmCommonAreaInput", prop.commonArea || "");
+          setVal("pmUpicInput", prop.upic || "");
+          setVal("pmMeterInput", prop.meterNo || "");
+
+          const submitBtn = document.getElementById("pmSubmitBtn");
+          if (submitBtn) {
+            submitBtn.innerHTML = `<span>💾 Update Property Specifications</span>`;
+          }
+
+          const formEl = document.getElementById("addPropertyMasterForm");
+          if (formEl && typeof formEl.scrollIntoView === "function") {
+            formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          const unitInput = document.getElementById("pmUnitInput");
+          if (unitInput && typeof unitInput.focus === "function") unitInput.focus();
+          showFeedback(`Editing "${prop.name}" — update specifications and click Update to save.`);
+          return true;
+        }
+        window.loadPropertyIntoForm = loadPropertyIntoForm;
+        window.resetPropertyMasterForm = resetPropertyMasterForm;
+
+        // Add / Update Property in Master Form (with Cascading Unit Rename)
         const pmForm = document.getElementById("addPropertyMasterForm");
         if (pmForm) {
           pmForm.addEventListener("submit", (e) => {
@@ -23784,12 +24358,19 @@
               name = `${name}, ${building}`;
             }
 
-            // Check if property already exists in Master or insert new
-            const existingPropIdx = state.properties.findIndex(
-              (p) => (p.name || "").trim().toLowerCase() === name.toLowerCase()
-            );
+            // Prefer in-place edit by editingPropertyId if active; otherwise match by normalized name
+            let existingPropIdx = -1;
+            if (state.editingPropertyId) {
+              existingPropIdx = state.properties.findIndex((p) => p.id === state.editingPropertyId);
+            }
+            if (existingPropIdx < 0) {
+              existingPropIdx = state.properties.findIndex(
+                (p) => (p.name || "").trim().toLowerCase() === name.toLowerCase()
+              );
+            }
 
             if (existingPropIdx >= 0) {
+              const previousName = state.properties[existingPropIdx].name || "";
               state.properties[existingPropIdx] = {
                 ...state.properties[existingPropIdx],
                 building,
@@ -23803,6 +24384,20 @@
                 upic,
                 meterNo
               };
+              // Cascade unit rename to linked tenants and MCD tax records
+              if (previousName && previousName.trim().toLowerCase() !== name.trim().toLowerCase()) {
+                const prevNorm = previousName.trim().toLowerCase();
+                (state.tenants || []).forEach((t) => {
+                  if ((t.unit || "").trim().toLowerCase() === prevNorm) {
+                    t.unit = name;
+                  }
+                });
+                (state.mcdRecords || []).forEach((r) => {
+                  if ((r.unit || "").trim().toLowerCase() === prevNorm) {
+                    r.unit = name;
+                  }
+                });
+              }
               showFeedback(`Property "${name}" specifications updated in Property Master under "${building}"!`);
             } else {
               const newProp = {
@@ -23824,10 +24419,10 @@
               showFeedback(`Property "${name}" registered under location "${building}"! (Marked VACANT until assigned in Tenant Master).`);
             }
 
+            state.editingPropertyId = null;
             saveState();
             renderAll();
-            if (e.target && typeof e.target.reset === "function") e.target.reset();
-            else if (typeof pmForm.reset === "function") pmForm.reset();
+            resetPropertyMasterForm();
             if (document.getElementById("pmBuildingInput")) {
               document.getElementById("pmBuildingInput").value = building;
             }
@@ -23872,6 +24467,10 @@
             return;
           }
 
+          if (action === "pm-edit") {
+            loadPropertyIntoForm(id);
+            return;
+          }
           if (action === "pm-draft-agreement") {
             switchTab("agreements");
             populateAgreementStudioFromProperty(id);
@@ -26072,7 +26671,10 @@
         document.getElementById("authInlineSwitchToRegister")?.addEventListener("click", () => setAuthMode("register"));
         document.getElementById("authInlineSwitchToSignIn")?.addEventListener("click", () => setAuthMode("signIn"));
 
-        document.getElementById("authSubmitSignInBtn")?.addEventListener("click", handleAuthSignIn);
+        document.getElementById("authSubmitSignInBtn")?.addEventListener("click", (e) => {
+          if (e && typeof e.preventDefault === "function") e.preventDefault();
+          handleAuthSignIn();
+        });
         document.getElementById("authSubmitRegisterBtn")?.addEventListener("click", handleAuthRegister);
         document.getElementById("authSubmitOtpBtn")?.addEventListener("click", handleAuthOtpSubmit);
         document.getElementById("authResendOtpBtn")?.addEventListener("click", handleResendOtp);
@@ -26868,7 +27470,7 @@
 
             <!-- Official Citizen Portal Link & Legal Disclaimer Footer -->
             <div class="text-center pt-2 text-[10px] text-slate-500 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-              <span>Official State Police Portal: <a href="${tmpl.portalUrl}" target="_blank" class="text-cyan-700 underline font-semibold">${tmpl.portalName} (${tmpl.portalUrl})</a></span>
+              <span>Official State Police Portal: <a href="${tmpl.portalUrl}" target="_blank" rel="noopener noreferrer" class="text-cyan-700 underline font-semibold">${tmpl.portalName} (${tmpl.portalUrl})</a></span>
               <span class="font-mono text-[9px] text-slate-400">Ref: Sec 144 CrPC Compliance Performa · Rental Income Suite</span>
             </div>
 
@@ -32260,7 +32862,10 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
       function getSecurityPostureReport() {
         const accounts = typeof getStoredAccounts === "function" ? getStoredAccounts() : [];
         const masterAdmin = accounts.find((a) => a.id === DEFAULT_AUTH_LANDLORD.id || a.role === "Super Admin");
-        const hashedCount = accounts.filter((a) => String(a.password || "").startsWith("rpm_sha256_")).length;
+        const hashedCount = accounts.filter((a) => {
+          const pw = String(a.password || "");
+          return pw.startsWith("sh2$") || pw.startsWith("rpm_sha256_");
+        }).length;
         const auditLogs = typeof getAuditLogs === "function" ? getAuditLogs() : [];
         const loginLogs = typeof getLoginHistory === "function" ? getLoginHistory() : [];
         const landlordPanValid = isValidIndianPan((state.landlord && state.landlord.pan) || "ABCPS1234D");
@@ -32870,14 +33475,961 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
         window.handleBackupFileInputChange = handleBackupFileInputChange;
       }
 
+      // ====================================================================
+      // 🚀 UI DENSITY, ERROR BOUNDARY, NETWORK RESILIENCE & PWA ENGINE
+      // ====================================================================
+      const APP_VERSION = "1.0.0";
+      const STORAGE_KEY_UI_DENSITY = "rpm_ui_density";
+      if (typeof window !== "undefined" && !Array.isArray(window.__rpmRuntimeErrors)) {
+        window.__rpmRuntimeErrors = [];
+      }
+
+      function applyUiDensity(mode) {
+        const normalized = mode === "compact" ? "compact" : "comfortable";
+        if (typeof document !== "undefined" && document.body && document.body.classList) {
+          if (normalized === "compact") {
+            document.body.classList.add("ui-compact-mode");
+          } else {
+            document.body.classList.remove("ui-compact-mode");
+          }
+        }
+        const labelEl = document.getElementById("headerDensityToggleLabel");
+        if (labelEl) {
+          labelEl.textContent = normalized === "compact" ? "Comfort" : "Compact";
+        }
+        const btnEl = document.getElementById("headerDensityToggleBtn");
+        if (btnEl && btnEl.classList) {
+          if (normalized === "compact") {
+            btnEl.classList.add("ring-1", "ring-indigo-500/60", "text-indigo-600");
+          } else {
+            btnEl.classList.remove("ring-1", "ring-indigo-500/60", "text-indigo-600");
+          }
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY_UI_DENSITY, normalized);
+        } catch (e) { }
+        return normalized;
+      }
+
+      function initUiDensity() {
+        let saved = "comfortable";
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_UI_DENSITY);
+          if (raw === "compact" || raw === "comfortable") saved = raw;
+        } catch (e) { }
+        return applyUiDensity(saved);
+      }
+
+      function toggleUiDensity() {
+        const isCompact = Boolean(
+          typeof document !== "undefined" &&
+          document.body &&
+          document.body.classList &&
+          document.body.classList.contains("ui-compact-mode")
+        );
+        return applyUiDensity(isCompact ? "comfortable" : "compact");
+      }
+
+      function updateNetworkStatusUI(isOnline) {
+        const online = isOnline !== false;
+        const pill = document.getElementById("headerNetworkStatusPill");
+        const dot = document.getElementById("headerNetworkStatusDot");
+        const text = document.getElementById("headerNetworkStatusText");
+        if (text) text.textContent = online ? "Online" : "Offline";
+        if (dot && dot.classList) {
+          if (online) {
+            dot.classList.remove("bg-amber-500");
+            dot.classList.add("bg-emerald-500");
+          } else {
+            dot.classList.remove("bg-emerald-500");
+            dot.classList.add("bg-amber-500");
+          }
+        }
+        if (pill && pill.classList) {
+          if (online) {
+            pill.classList.remove("bg-amber-50", "text-amber-700", "border-amber-200");
+            pill.classList.add("bg-emerald-50", "text-emerald-700");
+          } else {
+            pill.classList.remove("bg-emerald-50", "text-emerald-700");
+            pill.classList.add("bg-amber-50", "text-amber-700", "border-amber-200");
+          }
+        }
+      }
+
+      function initGlobalErrorBoundary() {
+        if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+        window.addEventListener("error", (ev) => {
+          try {
+            window.__rpmRuntimeErrors = window.__rpmRuntimeErrors || [];
+            window.__rpmRuntimeErrors.push({
+              type: "error",
+              message: (ev && ev.message) || "Uncaught runtime error",
+              source: (ev && ev.filename) || "index.html",
+              line: (ev && ev.lineno) || 0,
+              timestamp: new Date().toISOString()
+            });
+            if (window.__rpmRuntimeErrors.length > 50) window.__rpmRuntimeErrors.shift();
+          } catch (e) { }
+        });
+        window.addEventListener("unhandledrejection", (ev) => {
+          try {
+            window.__rpmRuntimeErrors = window.__rpmRuntimeErrors || [];
+            window.__rpmRuntimeErrors.push({
+              type: "unhandledrejection",
+              message: String((ev && ev.reason && (ev.reason.message || ev.reason)) || "Unhandled promise rejection"),
+              timestamp: new Date().toISOString()
+            });
+            if (window.__rpmRuntimeErrors.length > 50) window.__rpmRuntimeErrors.shift();
+          } catch (e) { }
+        });
+      }
+
+      function initNetworkResilienceMonitor() {
+        const initialOnline = (typeof navigator === "undefined" || navigator.onLine !== false);
+        updateNetworkStatusUI(initialOnline);
+        if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+        window.addEventListener("online", () => {
+          updateNetworkStatusUI(true);
+          try {
+            if (typeof localStorage !== "undefined" && localStorage.getItem("rpm_supabase_autosync") === "true" && typeof pushToSupabase === "function") {
+              pushToSupabase(true);
+            }
+          } catch (e) { }
+        });
+        window.addEventListener("offline", () => {
+          updateNetworkStatusUI(false);
+        });
+      }
+
+      function initServiceWorker() {
+        try {
+          if (
+            typeof navigator !== "undefined" &&
+            navigator.serviceWorker &&
+            typeof navigator.serviceWorker.register === "function" &&
+            typeof location !== "undefined" &&
+            (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")
+          ) {
+            navigator.serviceWorker.register("./sw.js").catch(() => {});
+          }
+        } catch (e) { }
+      }
+
+      function getDeploymentReadinessReport() {
+        const sec = typeof getSecurityPostureReport === "function" ? getSecurityPostureReport() : { grade: "A+" };
+        const isCompact = Boolean(
+          typeof document !== "undefined" &&
+          document.body &&
+          document.body.classList &&
+          document.body.classList.contains("ui-compact-mode")
+        );
+        const perfRef = typeof __rpmPerfMetrics !== "undefined"
+          ? __rpmPerfMetrics
+          : { totalRenders: 0, lastRenderMs: 0, avgRenderMs: 0 };
+        return {
+          appVersion: APP_VERSION,
+          runtimeErrorCount: (typeof window !== "undefined" && Array.isArray(window.__rpmRuntimeErrors)) ? window.__rpmRuntimeErrors.length : 0,
+          securityGrade: sec.grade || "A+",
+          uiDensity: isCompact ? "compact" : "comfortable",
+          online: typeof navigator === "undefined" ? true : navigator.onLine !== false,
+          perf: {
+            totalRenders: perfRef.totalRenders,
+            lastRenderMs: perfRef.lastRenderMs,
+            avgRenderMs: perfRef.avgRenderMs
+          }
+        };
+      }
+
+      if (typeof window !== "undefined") {
+        window.toggleUiDensity = toggleUiDensity;
+        window.applyUiDensity = applyUiDensity;
+        window.initUiDensity = initUiDensity;
+        window.initGlobalErrorBoundary = initGlobalErrorBoundary;
+        window.initNetworkResilienceMonitor = initNetworkResilienceMonitor;
+        window.initServiceWorker = initServiceWorker;
+        window.getDeploymentReadinessReport = getDeploymentReadinessReport;
+        if (typeof renderAll === "function") window.renderAll = renderAll;
+        if (typeof renderTenantList === "function") window.renderTenantList = renderTenantList;
+        if (typeof getStoredAccounts === "function") window.getStoredAccounts = getStoredAccounts;
+        if (typeof saveStoredAccounts === "function") window.saveStoredAccounts = saveStoredAccounts;
+        if (typeof initSupabaseClient === "function") window.initSupabaseClient = initSupabaseClient;
+      }
+
+      // ====================================================================
+      // ⏳ LONG-TERM LEASE EXPIRY, COMMERCIAL/RESIDENTIAL AGEING & DAILY
+      //    90-DAY DUAL-PARTY AUTO-EMAIL REMINDER ENGINE
+      // ====================================================================
+      const STORAGE_KEY_LEASE_AUTO_EMAIL_ENABLED = "rpm_lease_auto_email_enabled_v1";
+      const STORAGE_KEY_LEASE_AUTO_EMAIL_LOG = "rpm_lease_auto_email_log_v1";
+      const STORAGE_KEY_LEASE_AUTO_EMAIL_LAST_RUN = "rpm_lease_auto_email_last_run_v1";
+      let __leaseReminderDailyTimerId = null;
+
+      function formatLocalDateKey(dateObj = new Date()) {
+        const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDateToUtcMidnight(dateStr) {
+        if (!dateStr || typeof dateStr !== "string") return null;
+        const clean = dateStr.trim();
+        const ymd = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (ymd) {
+          return Date.UTC(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
+        }
+        const parsed = new Date(clean);
+        if (isNaN(parsed.getTime())) return null;
+        return Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+      }
+
+      function classifyLeaseCategory(tenant, prop) {
+        const bType = String((prop && prop.buildingType) || (tenant && tenant.buildingType) || "").toLowerCase();
+        const pType = String((prop && prop.type) || "").toLowerCase();
+        const unitName = String((tenant && tenant.unit) || (prop && prop.name) || "").toLowerCase();
+
+        const commRe = /\b(commercial|mall|high street|shop|office|retail|showroom|warehouse|industrial|store|kiosk|coworking)\b/;
+        if (
+          commRe.test(bType) ||
+          commRe.test(pType) ||
+          commRe.test(unitName) ||
+          Boolean(tenant && tenant.isB2B) ||
+          Boolean(tenant && tenant.businessName && String(tenant.businessName).trim()) ||
+          Boolean(tenant && tenant.gstin && String(tenant.gstin).trim() && String(tenant.gstin).trim().toUpperCase() !== "URP")
+        ) {
+          return "Commercial";
+        }
+        return "Residential";
+      }
+
+      function analyzeLeaseExpiryAndAgeing(referenceDate = new Date()) {
+        const ref = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+        const todayUtc = Date.UTC(ref.getFullYear(), ref.getMonth(), ref.getDate());
+        const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+        const propByUnit = new Map();
+        ((state && state.properties) || []).forEach((p) => {
+          const key = (p.name || "").trim().toLowerCase();
+          if (key && !propByUnit.has(key)) propByUnit.set(key, p);
+        });
+
+        const bucketDefs = [
+          { id: "expired_gt_90", label: "Expired > 90 Days", severity: "critical", autoEmail: true },
+          { id: "expired_31_90", label: "Expired 31–90 Days", severity: "critical", autoEmail: true },
+          { id: "expired_1_30", label: "Expired 1–30 Days", severity: "high", autoEmail: true },
+          { id: "expiring_0_30", label: "Expiring 0–30 Days", severity: "urgent", autoEmail: true },
+          { id: "expiring_31_60", label: "Expiring 31–60 Days", severity: "warning", autoEmail: true },
+          { id: "expiring_61_90", label: "Expiring 61–90 Days", severity: "notice", autoEmail: true },
+          { id: "active_gt_90", label: "Active > 90 Days", severity: "healthy", autoEmail: false }
+        ];
+
+        const bucketMap = new Map();
+        bucketDefs.forEach((b) => {
+          bucketMap.set(b.id, {
+            ...b,
+            commercial: { count: 0, longTermCount: 0, monthlyRent: 0 },
+            residential: { count: 0, longTermCount: 0, monthlyRent: 0 },
+            total: { count: 0, longTermCount: 0, monthlyRent: 0 }
+          });
+        });
+
+        const landlordEmail = (state && state.landlord && state.landlord.email) || "abcltd9925@gmail.com";
+        const landlordName = (state && state.landlord && state.landlord.name) || "Rajesh Sharma";
+
+        const allLeases = [];
+        const activeTenants = ((state && state.tenants) || []).filter(
+          (t) => t && t.status !== "Vacated" && t.unit && !String(t.unit).toLowerCase().includes("unassigned")
+        );
+
+        activeTenants.forEach((t) => {
+          const endUtc = parseDateToUtcMidnight(t.endDate);
+          if (endUtc === null) return;
+          const startUtc = parseDateToUtcMidnight(t.startDate);
+          const prop = propByUnit.get((t.unit || "").trim().toLowerCase()) || null;
+          const category = classifyLeaseCategory(t, prop);
+          const rent = Number(t.rent) || Number(prop && prop.rent) || 0;
+
+          const tenureDays = startUtc !== null ? Math.max(1, Math.round((endUtc - startUtc) / MS_PER_DAY)) : 335;
+          const tenureMonths = Math.max(1, Math.round(tenureDays / 30.4375));
+          const isLongTerm = tenureMonths >= 12;
+
+          const daysRemaining = Math.round((endUtc - todayUtc) / MS_PER_DAY);
+          const isExpired = daysRemaining < 0;
+          const daysExpired = isExpired ? Math.abs(daysRemaining) : 0;
+          const isExpiredLongTerm = isExpired && isLongTerm;
+          const isExpiringWithin90 = daysRemaining >= 0 && daysRemaining <= 90;
+          const needsDailyAutoEmail = isExpiringWithin90 || isExpired;
+
+          let ageingBucket = "active_gt_90";
+          if (daysExpired > 90) ageingBucket = "expired_gt_90";
+          else if (daysExpired >= 31) ageingBucket = "expired_31_90";
+          else if (daysExpired >= 1) ageingBucket = "expired_1_30";
+          else if (daysRemaining <= 30) ageingBucket = "expiring_0_30";
+          else if (daysRemaining <= 60) ageingBucket = "expiring_31_60";
+          else if (daysRemaining <= 90) ageingBucket = "expiring_61_90";
+
+          const item = {
+            tenantId: t.id,
+            propId: prop ? prop.id : null,
+            tenantName: t.name || "Tenant",
+            tenantEmail: (t.email || "").trim(),
+            landlordName,
+            landlordEmail,
+            unit: t.unit,
+            building: (prop && prop.building) || "",
+            category,
+            rent,
+            startDate: t.startDate || "",
+            endDate: t.endDate || "",
+            tenureMonths,
+            isLongTerm,
+            daysRemaining,
+            daysExpired,
+            isExpired,
+            isExpiredLongTerm,
+            isExpiringWithin90,
+            needsDailyAutoEmail,
+            ageingBucket
+          };
+
+          allLeases.push(item);
+
+          const bucket = bucketMap.get(ageingBucket);
+          if (bucket) {
+            const seg = category === "Commercial" ? bucket.commercial : bucket.residential;
+            seg.count++;
+            if (isLongTerm) seg.longTermCount++;
+            seg.monthlyRent += rent;
+            bucket.total.count++;
+            if (isLongTerm) bucket.total.longTermCount++;
+            bucket.total.monthlyRent += rent;
+          }
+        });
+
+        const expiredLongTermLeases = allLeases
+          .filter((x) => x.isExpiredLongTerm)
+          .sort((a, b) => b.daysExpired - a.daysExpired);
+        const expiredAllLeases = allLeases
+          .filter((x) => x.isExpired)
+          .sort((a, b) => b.daysExpired - a.daysExpired);
+        const expiringWithin90Leases = allLeases
+          .filter((x) => x.isExpiringWithin90)
+          .sort((a, b) => a.daysRemaining - b.daysRemaining);
+        const alertLeases = allLeases
+          .filter((x) => x.needsDailyAutoEmail)
+          .sort((a, b) => a.daysRemaining - b.daysRemaining);
+
+        const buildSegmentSummary = (cat) => {
+          const list = allLeases.filter((x) => x.category === cat);
+          const expiredLt = list.filter((x) => x.isExpiredLongTerm);
+          const expiredAny = list.filter((x) => x.isExpired);
+          const exp90 = list.filter((x) => x.isExpiringWithin90);
+          const atRisk = list.filter((x) => x.needsDailyAutoEmail);
+          return {
+            totalLeases: list.length,
+            longTermCount: list.filter((x) => x.isLongTerm).length,
+            expiredCount: expiredAny.length,
+            expiredLongTermCount: expiredLt.length,
+            expiringWithin90Count: exp90.length,
+            monthlyRentAtRisk: atRisk.reduce((acc, x) => acc + x.rent, 0)
+          };
+        };
+
+        return {
+          referenceDate: formatLocalDateKey(ref),
+          allLeases,
+          expiredLongTermLeases,
+          expiredAllLeases,
+          expiringWithin90Leases,
+          alertLeases,
+          ageingMatrix: Array.from(bucketMap.values()),
+          summary: {
+            commercial: buildSegmentSummary("Commercial"),
+            residential: buildSegmentSummary("Residential"),
+            totalExpiredLongTerm: expiredLongTermLeases.length,
+            totalExpiringWithin90: expiringWithin90Leases.length,
+            totalAlerts: alertLeases.length
+          }
+        };
+      }
+
+      function buildLeaseExpiryEmailPayload(item) {
+        const tenantEmail = (item.tenantEmail || "").trim();
+        const landlordEmail = (item.landlordEmail || (state && state.landlord && state.landlord.email) || "abcltd9925@gmail.com").trim();
+        const statusPhrase = item.isExpired
+          ? `EXPIRED ${item.isLongTerm ? "LONG-TERM " : ""}LEASE (${item.daysExpired} days overdue)`
+          : `Lease Expiring in ${item.daysRemaining} Days`;
+        const subject = `[RentMaster Renewal Notice] ${statusPhrase} — ${item.unit} (${item.category})`;
+        const body = [
+          `Dear ${item.tenantName} & ${item.landlordName},`,
+          ``,
+          `This is an automated daily reminder regarding the ${item.category} ${item.isLongTerm ? `Long-Term (${item.tenureMonths}-month)` : `(${item.tenureMonths}-month)`} Lease Agreement for ${item.unit}.`,
+          ``,
+          `Lease Details:`,
+          `- Property / Unit: ${item.unit}`,
+          `- Category: ${item.category}`,
+          `- Lease Term: ${item.startDate || "N/A"} to ${item.endDate || "N/A"} (${item.tenureMonths} Months)`,
+          `- Current Status: ${item.isExpired ? `EXPIRED ${item.daysExpired} day(s) ago` : `${item.daysRemaining} day(s) remaining before expiry (90-day reminder window)`}`,
+          `- Monthly Rent: ${typeof formatINR === "function" ? formatINR(item.rent) : "₹" + item.rent}`,
+          `- Tenant (Party 1): ${item.tenantName} (${tenantEmail || "Email not on file"})`,
+          `- Landlord (Party 2): ${item.landlordName} (${landlordEmail || "Email not on file"})`,
+          ``,
+          `Action Required:`,
+          item.isExpired
+            ? `This lease agreement has expired. Both parties are requested to execute a renewal agreement or finalize formal handover/settlement immediately.`
+            : `As the lease is within the 90-day expiry window, both parties are requested to confirm renewal terms, rent escalation, or notice of vacating promptly.`,
+          ``,
+          `Regards,`,
+          `RentMaster ERP · Automated Lease Compliance Engine`
+        ].join("\n");
+
+        const recipients = Array.from(new Set([tenantEmail, landlordEmail].filter(Boolean)));
+        const toAddr = tenantEmail || landlordEmail;
+        const ccParam = tenantEmail && landlordEmail && tenantEmail.toLowerCase() !== landlordEmail.toLowerCase()
+          ? `cc=${encodeURIComponent(landlordEmail)}&`
+          : "";
+        const mailtoUrl = `mailto:${encodeURIComponent(toAddr)}?${ccParam}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+        return {
+          tenantId: item.tenantId,
+          tenantName: item.tenantName,
+          tenantEmail,
+          landlordName: item.landlordName,
+          landlordEmail,
+          recipients,
+          unit: item.unit,
+          category: item.category,
+          tenureMonths: item.tenureMonths,
+          isLongTerm: item.isLongTerm,
+          daysRemaining: item.daysRemaining,
+          daysExpired: item.daysExpired,
+          isExpired: item.isExpired,
+          endDate: item.endDate,
+          subject,
+          body,
+          mailtoUrl
+        };
+      }
+
+      function isLeaseAutoEmailEnabled() {
+        try {
+          const val = localStorage.getItem(STORAGE_KEY_LEASE_AUTO_EMAIL_ENABLED);
+          if (val === "false") return false;
+        } catch (e) { }
+        return true;
+      }
+
+      function setLeaseAutoEmailEnabled(enabled) {
+        const flag = Boolean(enabled);
+        try {
+          localStorage.setItem(STORAGE_KEY_LEASE_AUTO_EMAIL_ENABLED, flag ? "true" : "false");
+        } catch (e) { }
+        if (flag) {
+          runDailyLeaseExpiryAutoEmails({ force: false });
+        }
+        renderDashboardLeaseExpiryAndAgeing();
+        return flag;
+      }
+
+      function getLeaseAutoEmailLog() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_LEASE_AUTO_EMAIL_LOG);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLeaseAutoEmailLog(logs) {
+        try {
+          const trimmed = Array.isArray(logs) ? logs.slice(0, 200) : [];
+          localStorage.setItem(STORAGE_KEY_LEASE_AUTO_EMAIL_LOG, JSON.stringify(trimmed));
+        } catch (e) { }
+      }
+
+      function runDailyLeaseExpiryAutoEmails(options = {}) {
+        const force = Boolean(options && options.force);
+        const refDate = (options && options.referenceDate) ? new Date(options.referenceDate) : new Date();
+        const todayKey = formatLocalDateKey(refDate);
+
+        if (!force && !isLeaseAutoEmailEnabled()) {
+          return { skipped: true, reason: "disabled", dateKey: todayKey, dispatchedCount: 0, dispatches: [] };
+        }
+
+        const analysis = analyzeLeaseExpiryAndAgeing(refDate);
+        const eligible = analysis.alertLeases;
+        const existingLog = getLeaseAutoEmailLog();
+        const sentTodayIds = new Set(
+          existingLog.filter((entry) => entry && entry.dateKey === todayKey).map((entry) => entry.tenantId)
+        );
+
+        const newDispatches = [];
+        eligible.forEach((item) => {
+          if (!force && sentTodayIds.has(item.tenantId)) {
+            return; // Already sent today — enforces exact once-per-day cadence per lease
+          }
+          const payload = buildLeaseExpiryEmailPayload(item);
+          if (payload.recipients.length === 0) return;
+
+          const record = {
+            id: "lrem_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+            dateKey: todayKey,
+            timestamp: new Date().toISOString(),
+            tenantId: item.tenantId,
+            tenantName: item.tenantName,
+            unit: item.unit,
+            category: item.category,
+            isLongTerm: item.isLongTerm,
+            tenureMonths: item.tenureMonths,
+            daysRemaining: item.daysRemaining,
+            daysExpired: item.daysExpired,
+            isExpired: item.isExpired,
+            endDate: item.endDate,
+            tenantEmail: payload.tenantEmail,
+            landlordEmail: payload.landlordEmail,
+            recipients: payload.recipients,
+            subject: payload.subject,
+            mailtoUrl: payload.mailtoUrl,
+            status: "Daily Auto-Logged (Both Parties)",
+            trigger: force ? "manual_batch" : "daily_auto"
+          };
+
+          newDispatches.push(record);
+          existingLog.unshift(record);
+          sentTodayIds.add(item.tenantId);
+
+          // Non-blocking server dispatch when running over HTTP(S) with /api/send-lease-reminder available
+          if (
+            typeof fetch === "function" &&
+            typeof location !== "undefined" &&
+            (location.protocol === "http:" || location.protocol === "https:")
+          ) {
+            fetch("/api/send-lease-reminder", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((res) => {
+                if (res && res.dispatched) {
+                  record.status = "Sent via Email API (Both Parties)";
+                  saveLeaseAutoEmailLog(getLeaseAutoEmailLog().map((x) => (x.id === record.id ? record : x)));
+                  renderDashboardLeaseExpiryAndAgeing();
+                }
+              })
+              .catch(() => { });
+          }
+        });
+
+        if (newDispatches.length > 0) {
+          saveLeaseAutoEmailLog(existingLog);
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY_LEASE_AUTO_EMAIL_LAST_RUN, todayKey);
+        } catch (e) { }
+
+        renderDashboardLeaseExpiryAndAgeing();
+
+        if (force && typeof toast !== "undefined" && toast.success) {
+          if (newDispatches.length > 0) {
+            toast.success(
+              `Dispatched ${newDispatches.length} dual-party lease reminder(s) to Tenant & Landlord.`,
+              "Daily Lease Auto-Email"
+            );
+          } else {
+            toast.info("No leases currently expired or within 90 days of expiry.", "Daily Lease Auto-Email");
+          }
+        }
+
+        return {
+          skipped: false,
+          dateKey: todayKey,
+          dispatchedCount: newDispatches.length,
+          dispatches: newDispatches
+        };
+      }
+
+      function sendManualLeaseReminderEmail(tenantId) {
+        const analysis = analyzeLeaseExpiryAndAgeing();
+        const item = analysis.allLeases.find((x) => x.tenantId === tenantId);
+        if (!item) return null;
+        const payload = buildLeaseExpiryEmailPayload(item);
+        const todayKey = formatLocalDateKey();
+        const logs = getLeaseAutoEmailLog();
+        const record = {
+          id: "lrem_m_" + Date.now().toString(36),
+          dateKey: todayKey,
+          timestamp: new Date().toISOString(),
+          tenantId: item.tenantId,
+          tenantName: item.tenantName,
+          unit: item.unit,
+          category: item.category,
+          isLongTerm: item.isLongTerm,
+          tenureMonths: item.tenureMonths,
+          daysRemaining: item.daysRemaining,
+          daysExpired: item.daysExpired,
+          isExpired: item.isExpired,
+          endDate: item.endDate,
+          tenantEmail: payload.tenantEmail,
+          landlordEmail: payload.landlordEmail,
+          recipients: payload.recipients,
+          subject: payload.subject,
+          mailtoUrl: payload.mailtoUrl,
+          status: "Sent / Mailto Opened (Both Parties)",
+          trigger: "manual_single"
+        };
+        logs.unshift(record);
+        saveLeaseAutoEmailLog(logs);
+
+        if (
+          typeof fetch === "function" &&
+          typeof location !== "undefined" &&
+          (location.protocol === "http:" || location.protocol === "https:")
+        ) {
+          fetch("/api/send-lease-reminder", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }).catch(() => { });
+        }
+
+        if (typeof window !== "undefined" && typeof window.open === "function") {
+          try {
+            window.open(payload.mailtoUrl, "_blank", "noopener,noreferrer");
+          } catch (e) { }
+        }
+        renderDashboardLeaseExpiryAndAgeing();
+        if (typeof toast !== "undefined" && toast.success) {
+          toast.success(
+            `Email reminder ready for ${payload.recipients.join(" & ")}`,
+            "Dual-Party Lease Notice"
+          );
+        }
+        return record;
+      }
+
+      function initDailyLeaseReminderScheduler() {
+        runDailyLeaseExpiryAutoEmails({ force: false });
+        if (__leaseReminderDailyTimerId) {
+          clearInterval(__leaseReminderDailyTimerId);
+          __leaseReminderDailyTimerId = null;
+        }
+        const isBrowserRuntime = typeof window !== "undefined" && typeof window.navigator !== "undefined" && Boolean(window.navigator.userAgent);
+        if (isBrowserRuntime && typeof setInterval === "function") {
+          // Check hourly so open browser sessions automatically dispatch again as soon as a new calendar day starts
+          __leaseReminderDailyTimerId = setInterval(() => {
+            if (isLeaseAutoEmailEnabled()) {
+              runDailyLeaseExpiryAutoEmails({ force: false });
+            }
+          }, 60 * 60 * 1000);
+          if (__leaseReminderDailyTimerId && typeof __leaseReminderDailyTimerId.unref === "function") {
+            __leaseReminderDailyTimerId.unref();
+          }
+        }
+      }
+
+      function setDashboardLeaseAgeingFilter(filterKey) {
+        state.leaseAgeingFilter = filterKey || "alerts";
+        state.leaseAgeingBucketFilter = null;
+        renderDashboardLeaseExpiryAndAgeing();
+      }
+
+      function selectDashboardLeaseAgeingBucket(bucketId) {
+        state.leaseAgeingBucketFilter = state.leaseAgeingBucketFilter === bucketId ? null : bucketId;
+        renderDashboardLeaseExpiryAndAgeing();
+      }
+
+      function toggleLeaseAutoEmailLogDrawer() {
+        const drawer = document.getElementById("dashAutoEmailLogDrawer");
+        if (drawer && drawer.classList) {
+          drawer.classList.toggle("hidden");
+        }
+      }
+
+      function renderDashboardLeaseExpiryAndAgeing() {
+        const sectionEl = document.getElementById("dashLeaseExpiryAgeingSection");
+        if (!sectionEl) return;
+
+        const analysis = analyzeLeaseExpiryAndAgeing();
+        const logs = getLeaseAutoEmailLog();
+        const todayKey = formatLocalDateKey();
+        const sentTodayEntries = logs.filter((l) => l && l.dateKey === todayKey);
+        const sentTodaySet = new Set(sentTodayEntries.map((l) => l.tenantId));
+        const autoEnabled = isLeaseAutoEmailEnabled();
+
+        // 1. Header Badges & Auto-Email Controls
+        const expLtBadge = document.getElementById("dashExpiredLongTermCountBadge");
+        if (expLtBadge) {
+          expLtBadge.textContent = `${analysis.summary.totalExpiredLongTerm} Expired Long-Term`;
+        }
+        const exp90Badge = document.getElementById("dashExpiring90CountBadge");
+        if (exp90Badge) {
+          exp90Badge.textContent = `${analysis.summary.totalExpiringWithin90} Expiring ≤90d`;
+        }
+        const toggleEl = document.getElementById("dashAutoEmailToggle");
+        if (toggleEl) toggleEl.checked = autoEnabled;
+
+        const statusBadge = document.getElementById("dashAutoEmailStatusBadge");
+        if (statusBadge) {
+          statusBadge.textContent = autoEnabled
+            ? `● Daily Auto-Email Active · Sent Today: ${sentTodayEntries.length}`
+            : `○ Daily Auto-Email Paused · Sent Today: ${sentTodayEntries.length}`;
+        }
+        const logCountEl = document.getElementById("dashAutoEmailLogCount");
+        if (logCountEl) logCountEl.textContent = String(logs.length);
+
+        // 2. Commercial & Residential Ageing Summary Cards
+        const c = analysis.summary.commercial;
+        const r = analysis.summary.residential;
+        const fmt = typeof formatINR === "function" ? formatINR : (v) => "₹" + Math.round(Number(v) || 0).toLocaleString("en-IN");
+
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = String(val);
+        };
+        setTxt("dashCommTotalBadge", `${c.totalLeases} Leases (${c.longTermCount} LT)`);
+        setTxt("dashCommExpiredLtVal", c.expiredLongTermCount);
+        setTxt("dashCommExpiring90Val", c.expiringWithin90Count);
+        setTxt("dashCommRentRiskVal", fmt(c.monthlyRentAtRisk));
+
+        setTxt("dashResTotalBadge", `${r.totalLeases} Leases (${r.longTermCount} LT)`);
+        setTxt("dashResExpiredLtVal", r.expiredLongTermCount);
+        setTxt("dashResExpiring90Val", r.expiringWithin90Count);
+        setTxt("dashResRentRiskVal", fmt(r.monthlyRentAtRisk));
+
+        // 3. 7-Bucket Commercial vs. Residential Ageing Matrix Table
+        const matrixBody = document.getElementById("dashLeaseAgeingMatrixBody");
+        if (matrixBody) {
+          const severityStyle = {
+            critical: "text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800",
+            high: "text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800",
+            urgent: "text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800",
+            warning: "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800",
+            notice: "text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800",
+            healthy: "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800"
+          };
+
+          matrixBody.innerHTML = analysis.ageingMatrix
+            .map((b) => {
+              const isSelected = state.leaseAgeingBucketFilter === b.id;
+              const rowCls = isSelected
+                ? "bg-indigo-50/90 dark:bg-indigo-950/50 font-bold"
+                : "hover:bg-slate-50 dark:hover:bg-slate-800/60";
+              return `
+                <tr class="${rowCls} cursor-pointer transition-colors" onclick="selectDashboardLeaseAgeingBucket('${b.id}')">
+                  <td class="py-1.5 px-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold ${severityStyle[b.severity] || ""}">
+                      ${escapeHtml(b.label)}
+                    </span>
+                  </td>
+                  <td class="py-1.5 px-2.5 text-center whitespace-nowrap">
+                    <span class="font-bold text-indigo-700 dark:text-indigo-300">${b.commercial.count}</span>
+                    <span class="text-[10px] text-slate-400 font-mono">(${fmt(b.commercial.monthlyRent)})</span>
+                  </td>
+                  <td class="py-1.5 px-2.5 text-center whitespace-nowrap">
+                    <span class="font-bold text-emerald-700 dark:text-emerald-300">${b.residential.count}</span>
+                    <span class="text-[10px] text-slate-400 font-mono">(${fmt(b.residential.monthlyRent)})</span>
+                  </td>
+                  <td class="py-1.5 px-2.5 text-center font-bold text-slate-700 dark:text-slate-200">
+                    ${b.total.longTermCount}
+                  </td>
+                  <td class="py-1.5 px-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
+                    ${fmt(b.total.monthlyRent)}
+                  </td>
+                  <td class="py-1.5 px-2.5 text-center whitespace-nowrap">
+                    ${b.autoEmail
+                  ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Daily Both Parties</span>`
+                  : `<span class="text-[10px] text-slate-400">Monitoring</span>`
+                }
+                  </td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+
+        // 4. Filter Pills Highlight + Active Bucket Tag
+        const activeFilter = state.leaseAgeingFilter || "alerts";
+        const filterGroup = document.getElementById("dashLeaseAgeingFilterGroup");
+        if (filterGroup && typeof filterGroup.querySelectorAll === "function") {
+          filterGroup.querySelectorAll("[data-lease-filter]").forEach((btn) => {
+            const fKey = typeof btn.getAttribute === "function" ? btn.getAttribute("data-lease-filter") : btn["data-lease-filter"];
+            if (fKey === activeFilter && !state.leaseAgeingBucketFilter) {
+              btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs cursor-pointer transition";
+            } else {
+              btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer transition";
+            }
+          });
+        }
+
+        const bucketTag = document.getElementById("dashLeaseBucketActiveTag");
+        if (bucketTag) {
+          if (state.leaseAgeingBucketFilter) {
+            const bObj = analysis.ageingMatrix.find((x) => x.id === state.leaseAgeingBucketFilter);
+            bucketTag.textContent = `Bucket: ${bObj ? bObj.label : state.leaseAgeingBucketFilter} (Click row again to clear)`;
+            if (bucketTag.classList) bucketTag.classList.remove("hidden");
+          } else {
+            if (bucketTag.classList) bucketTag.classList.add("hidden");
+          }
+        }
+
+        // 5. Filtered Watchlist Table (Expired Long-Term & 90-Day Expiring)
+        let rows = analysis.alertLeases;
+        if (state.leaseAgeingBucketFilter) {
+          rows = analysis.allLeases.filter((x) => x.ageingBucket === state.leaseAgeingBucketFilter);
+        } else if (activeFilter === "expired_long_term") {
+          rows = analysis.expiredLongTermLeases;
+        } else if (activeFilter === "expiring_90") {
+          rows = analysis.expiringWithin90Leases;
+        } else if (activeFilter === "commercial") {
+          rows = analysis.allLeases.filter((x) => x.category === "Commercial");
+        } else if (activeFilter === "residential") {
+          rows = analysis.allLeases.filter((x) => x.category === "Residential");
+        }
+
+        const tableContainer = document.getElementById("dashExpiredLeaseTableContainer");
+        if (tableContainer) {
+          if (rows.length === 0) {
+            tableContainer.innerHTML = `
+              <div class="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                ✓ No leases currently match this expiry/ageing filter. Daily auto-email reminders remain armed for any lease entering the 90-day pre-expiry window.
+              </div>
+            `;
+          } else {
+            tableContainer.innerHTML = `
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100/90 dark:bg-slate-800/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                  <tr>
+                    <th class="py-2 px-3">Unit &amp; Segment</th>
+                    <th class="py-2 px-3">Tenant &amp; Both Party Emails</th>
+                    <th class="py-2 px-3">Lease Tenure &amp; Expiry</th>
+                    <th class="py-2 px-3">Ageing Status</th>
+                    <th class="py-2 px-3 text-center">Daily Auto-Email</th>
+                    <th class="py-2 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${rows.map((item) => {
+                    const sentToday = sentTodaySet.has(item.tenantId);
+                    const catBadge = item.category === "Commercial"
+                      ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">🏢 Commercial</span>`
+                      : `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">🏠 Residential</span>`;
+                    const ltBadge = item.isLongTerm
+                      ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800">Long-Term (${item.tenureMonths}m)</span>`
+                      : `<span class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${item.tenureMonths}m</span>`;
+                    const ageingBadge = item.isExpired
+                      ? `<span class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800">🔴 Expired ${item.daysExpired}d ago</span>`
+                      : item.isExpiringWithin90
+                        ? `<span class="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">⏳ ${item.daysRemaining}d left</span>`
+                        : `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">✓ ${item.daysRemaining}d left</span>`;
+
+                    return `
+                      <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+                        <td class="py-2 px-3">
+                          <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(item.unit)}</div>
+                          <div class="flex items-center gap-1 mt-0.5 flex-wrap">${catBadge} ${ltBadge}</div>
+                        </td>
+                        <td class="py-2 px-3">
+                          <div class="font-bold text-slate-800 dark:text-slate-200">${escapeHtml(item.tenantName)} <span class="text-[10px] font-mono text-slate-400">(${fmt(item.rent)}/mo)</span></div>
+                          <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate max-w-[260px]">
+                            T: ${escapeHtml(item.tenantEmail || "N/A")} · L: ${escapeHtml(item.landlordEmail || "N/A")}
+                          </div>
+                        </td>
+                        <td class="py-2 px-3 whitespace-nowrap">
+                          <div class="font-mono font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.endDate)}</div>
+                          <div class="text-[10px] text-slate-400">Start: ${escapeHtml(item.startDate || "N/A")}</div>
+                        </td>
+                        <td class="py-2 px-3 whitespace-nowrap">${ageingBadge}</td>
+                        <td class="py-2 px-3 text-center whitespace-nowrap">
+                          ${sentToday
+                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">✓ Sent Today</span>`
+                        : item.needsDailyAutoEmail
+                          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">⏰ Scheduled Daily</span>`
+                          : `<span class="text-[10px] text-slate-400">Starts at 90d</span>`
+                      }
+                        </td>
+                        <td class="py-2 px-3 text-right whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1">
+                            <button type="button" onclick="sendManualLeaseReminderEmail('${escapeHtml(item.tenantId)}')"
+                              class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold transition cursor-pointer shadow-2xs"
+                              title="Send email reminder to both Tenant and Landlord">
+                              ✉️ Email Both
+                            </button>
+                            <button type="button" onclick="switchTab('agreements'); if (typeof populateAgreementStudioFromTenant === 'function') populateAgreementStudioFromTenant('${escapeHtml(item.tenantId)}');"
+                              class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-bold transition cursor-pointer"
+                              title="Draft renewal agreement">
+                              📄 Renew
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            `;
+          }
+        }
+
+        // 6. Auto-Email Dispatch Log Body
+        const logBody = document.getElementById("dashAutoEmailLogBody");
+        if (logBody) {
+          if (logs.length === 0) {
+            logBody.innerHTML = `<div class="p-3 text-center text-slate-400">No dual-party expiry reminder emails dispatched yet.</div>`;
+          } else {
+            logBody.innerHTML = logs.slice(0, 30).map((entry) => `
+              <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-800 dark:text-slate-100">
+                    <span class="font-mono text-[10px] text-indigo-600 dark:text-indigo-400 mr-1">${escapeHtml(entry.dateKey)}</span>
+                    ${escapeHtml(entry.unit)} · ${escapeHtml(entry.tenantName)}
+                    <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ml-1">${escapeHtml(entry.category)}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">
+                    To Both: ${escapeHtml((entry.recipients || []).join(", "))} · ${escapeHtml(entry.status || "")}
+                  </div>
+                </div>
+                ${entry.mailtoUrl
+                ? `<a href="${escapeHtml(entry.mailtoUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-md bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold hover:bg-indigo-50 transition shrink-0">Open Email →</a>`
+                : ""
+              }
+              </div>
+            `).join("");
+          }
+        }
+      }
+
+      if (typeof window !== "undefined") {
+        window.classifyLeaseCategory = classifyLeaseCategory;
+        window.analyzeLeaseExpiryAndAgeing = analyzeLeaseExpiryAndAgeing;
+        window.buildLeaseExpiryEmailPayload = buildLeaseExpiryEmailPayload;
+        window.isLeaseAutoEmailEnabled = isLeaseAutoEmailEnabled;
+        window.setLeaseAutoEmailEnabled = setLeaseAutoEmailEnabled;
+        window.getLeaseAutoEmailLog = getLeaseAutoEmailLog;
+        window.runDailyLeaseExpiryAutoEmails = runDailyLeaseExpiryAutoEmails;
+        window.sendManualLeaseReminderEmail = sendManualLeaseReminderEmail;
+        window.initDailyLeaseReminderScheduler = initDailyLeaseReminderScheduler;
+        window.setDashboardLeaseAgeingFilter = setDashboardLeaseAgeingFilter;
+        window.selectDashboardLeaseAgeingBucket = selectDashboardLeaseAgeingBucket;
+        window.toggleLeaseAutoEmailLogDrawer = toggleLeaseAutoEmailLogDrawer;
+        window.renderDashboardLeaseExpiryAndAgeing = renderDashboardLeaseExpiryAndAgeing;
+      }
+
       // --- INITIAL BOOTSTRAP ---
       window.addEventListener("DOMContentLoaded", () => {
+        initGlobalErrorBoundary();
+        initNetworkResilienceMonitor();
+        initServiceWorker();
         initTheme();
+        initUiDensity();
         initTenantInviteAndChatEngine();
         initGstEngine();
         initPoliceVerificationStudio();
         loadState();
         validateAndRepairStateIntegrity();
+        initDailyLeaseReminderScheduler();
         initAuthSession();
         verifySessionIntegrity();
         initHowToUseGuideEngine();

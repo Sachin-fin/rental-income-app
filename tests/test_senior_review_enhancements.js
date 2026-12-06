@@ -53,18 +53,18 @@ function createMockElement(id, tag = "div") {
         this._set.add(c); return true;
       }
     },
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    setAttribute: () => {},
+    addEventListener: () => { },
+    removeEventListener: () => { },
+    setAttribute: () => { },
     getAttribute: () => null,
     closest: () => null,
-    appendChild: () => {},
-    insertBefore: () => {},
+    appendChild: () => { },
+    insertBefore: () => { },
     querySelector: () => null,
     querySelectorAll: () => [],
-    focus: () => {},
-    select: () => {},
-    click: () => {}
+    focus: () => { },
+    select: () => { },
+    click: () => { }
   };
 }
 
@@ -77,8 +77,8 @@ const mockDoc = {
   createElement: (tag) => createMockElement("el_" + Math.random().toString(36).slice(2, 7), tag),
   querySelector: () => null,
   querySelectorAll: () => [],
-  addEventListener: () => {},
-  removeEventListener: () => {},
+  addEventListener: () => { },
+  removeEventListener: () => { },
   body: createMockElement("body")
 };
 
@@ -88,15 +88,15 @@ const sandbox = {
   localStorage: mockLocalStorage,
   console,
   setTimeout: (fn) => fn(),
-  clearTimeout: () => {},
+  clearTimeout: () => { },
   setInterval: () => 1,
-  clearInterval: () => {},
-  alert: () => {},
+  clearInterval: () => { },
+  alert: () => { },
   confirm: () => true,
   prompt: () => "",
   URL: {
     createObjectURL: () => "blob:mock-url",
-    revokeObjectURL: () => {}
+    revokeObjectURL: () => { }
   },
   Blob: function (parts, opts) { this.parts = parts; this.opts = opts; }
 };
