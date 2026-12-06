@@ -3,6 +3,13 @@
 // Uses Resend REST API when RESEND_API_KEY is configured in Vercel Environment Variables;
 // otherwise returns a clean client-side mailto fallback payload so local/unconfigured deployments never error.
 
+import {
+  setStandardHeaders,
+  parseJsonBodySafe,
+  checkApiRateLimit,
+  checkSameOriginCsrf
+} from './_saas-utils.js';
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function sanitizeLine(val, maxLen = 240) {
@@ -70,9 +77,7 @@ function buildReminderHtml(payload) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  setStandardHeaders(res);
 
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
@@ -83,9 +88,18 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method Not Allowed' });
   }
 
-  const bodyObj = typeof req.body === 'string'
-    ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })()
-    : (req.body || {});
+  if (!checkApiRateLimit(req, res, { bucket: 'lease_reminder', limit: 30, windowMs: 60000 })) {
+    return;
+  }
+  if (!checkSameOriginCsrf(req, res)) {
+    return;
+  }
+
+  const parsed = parseJsonBodySafe(req, 32768);
+  if (!parsed.ok) {
+    return res.status(parsed.errorStatus).json({ ok: false, error: parsed.error });
+  }
+  const bodyObj = parsed.data;
 
   const tenantEmail = sanitizeLine(bodyObj.tenantEmail, 160);
   const landlordEmail = sanitizeLine(bodyObj.landlordEmail, 160);

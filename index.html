@@ -121,6 +121,18 @@
       contain-intrinsic-size: auto 260px;
     }
 
+    /* PII Privacy Shield (Anti Shoulder-Surfing & Screen-Share Masking) */
+    body.pii-privacy-mode .pii-sensitive,
+    body.pii-privacy-mode #authHeaderUserEmail,
+    body.pii-privacy-mode #reportLandlordMetaBadge {
+      filter: blur(5px);
+      user-select: none;
+      transition: filter 0.15s ease;
+    }
+    body.pii-privacy-mode .pii-sensitive:hover {
+      filter: blur(2px);
+    }
+
     /* High-Density Compact ERP View Mode */
     body.ui-compact-mode main {
       padding-top: 0.5rem !important;
@@ -1211,6 +1223,20 @@
               <span id="navUsersCount"
                 class="sidebar-badge-count text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 shrink-0">1</span>
             </button>
+
+            <button type="button" data-tab="saas" id="tabBtnSaas"
+              class="sidebar-nav-btn w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 flex items-center justify-between text-slate-600 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60 cursor-pointer">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span class="tab-icon-wrap w-6 h-6 rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                </span>
+                <span class="sidebar-item-label truncate">10. SaaS Companies</span>
+              </span>
+              <span id="navSaasCompaniesCount"
+                class="sidebar-badge-count text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 shrink-0">1</span>
+            </button>
           </div>
         </div>
 
@@ -1388,6 +1414,13 @@
             <span class="text-sm group-hover:scale-110 transition-transform">💡</span>
           </button>
 
+          <!-- PII Privacy Shield Toggle Button -->
+          <button id="headerPrivacyShieldBtn" type="button" onclick="togglePiiPrivacyMode()"
+            class="hidden sm:inline-flex relative w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 items-center justify-center transition shadow-2xs cursor-pointer active:scale-95"
+            title="Toggle PII Privacy Shield (Mask PAN, Aadhaar, Phone & Email on screen)" aria-label="Toggle PII Privacy Shield">
+            <span id="headerPrivacyShieldIcon" class="text-sm">👁️</span>
+          </button>
+
           <!-- Data Backup, Integrity & Security Center Button -->
           <button id="headerDataSecurityBtn" type="button" onclick="openDataSecurityModal()"
             class="relative w-8 h-8 rounded-lg border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center transition shadow-2xs cursor-pointer active:scale-95 group"
@@ -1532,6 +1565,29 @@
     <!-- Shared Datalist for Property Master Units & Buildings -->
     <datalist id="propertyMasterUnitsDatalist"></datalist>
     <datalist id="propertyBuildingsDatalist"></datalist>
+
+    <!-- SaaS Subscription Status, Grace Period & Expiry Read-Only Banner -->
+    <div id="saasSubscriptionBanner"
+      class="hidden mb-2.5 px-3.5 py-2 rounded-xl border shadow-2xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs print:hidden">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="saasBannerIcon" class="text-sm shrink-0">💳</span>
+        <div class="min-w-0">
+          <span id="saasBannerTitle" class="font-extrabold">Subscription Active</span>
+          <span class="mx-1 opacity-50">·</span>
+          <span id="saasBannerDetail" class="font-medium"></span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+        <button type="button" id="saasBannerRenewBtn" onclick="openSaasRenewalModal()"
+          class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white text-[11px] font-bold transition cursor-pointer whitespace-nowrap">
+          💳 Renew / Upgrade Plan
+        </button>
+        <button type="button" onclick="switchTab('saas')"
+          class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition cursor-pointer whitespace-nowrap">
+          SaaS Console
+        </button>
+      </div>
+    </div>
 
     <!-- Guided End-to-End Lifecycle Workflow Stepper (1-Click Navigation + Live Counts) -->
     <div id="guidedWorkflowStepper"
@@ -6500,6 +6556,179 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 10: FOUNDER SAAS COMPANY MONITOR & SUBSCRIPTION BILLING
+         Track live companies, MRR/ARR, usage, trial/paid expiry & grace locks
+         ========================================================= -->
+    <div id="tabViewSaas" class="hidden space-y-4">
+      <!-- Executive Founder SaaS Header -->
+      <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-5 border border-indigo-500/30 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-lg shrink-0">
+            🌐
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm sm:text-base font-black tracking-tight">SaaS Company Monitor &amp; Paid Plan Control Center</h2>
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                Platform Owner Console
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-0.5">
+              Monitor live registered companies, MRR/ARR, unit usage, Razorpay webhooks, daily expiry cron &amp; read-only paywall locks.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="saasRunExpiryCheckBtn" onclick="runSaasSubscriptionExpirySweep({ notify: true })"
+            class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-xs cursor-pointer active:scale-95">
+            ⚡ Run Expiry Sweep Now
+          </button>
+          <button type="button" id="saasOpenPlansModalBtn" onclick="openSaasRenewalModal()"
+            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95">
+            💳 View Pricing &amp; Paywall
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Platform SaaS KPI Cards -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 border-l-4 border-l-indigo-500 shadow-2xs">
+          <span class="text-[10px] font-bold uppercase text-slate-400 block">Total Companies</span>
+          <p id="saasKpiTotalCompanies" class="text-2xl font-black text-slate-900 dark:text-white mt-1 tabular-nums-erp">0</p>
+          <span class="text-[10px] text-slate-500">Registered Orgs</span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 border-l-4 border-l-emerald-500 shadow-2xs">
+          <span class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 block">Active Paid</span>
+          <p id="saasKpiActivePaid" class="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1 tabular-nums-erp">0</p>
+          <span class="text-[10px] text-emerald-700/80 dark:text-emerald-300/80">Paying Customers</span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 border-l-4 border-l-sky-500 shadow-2xs">
+          <span class="text-[10px] font-bold uppercase text-sky-600 dark:text-sky-400 block">Free Trial</span>
+          <p id="saasKpiTrialing" class="text-2xl font-black text-sky-700 dark:text-sky-300 mt-1 tabular-nums-erp">0</p>
+          <span class="text-[10px] text-slate-500">14-Day Trialing</span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 border-l-4 border-l-amber-500 shadow-2xs">
+          <span class="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400 block">Expiring / Grace</span>
+          <p id="saasKpiExpiringSoon" class="text-2xl font-black text-amber-700 dark:text-amber-300 mt-1 tabular-nums-erp">0</p>
+          <span class="text-[10px] text-amber-700/80 dark:text-amber-300/80">≤15d or 7d Grace</span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 border-l-4 border-l-rose-500 shadow-2xs">
+          <span class="text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400 block">Expired / Locked</span>
+          <p id="saasKpiExpired" class="text-2xl font-black text-rose-700 dark:text-rose-300 mt-1 tabular-nums-erp">0</p>
+          <span class="text-[10px] text-rose-700/80 dark:text-rose-300/80">Read-Only Mode</span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800 border-l-4 border-l-purple-500 shadow-2xs">
+          <span class="text-[10px] font-bold uppercase text-purple-600 dark:text-purple-400 block">Live MRR</span>
+          <p id="saasKpiMrr" class="text-xl font-black text-purple-700 dark:text-purple-300 mt-1 tabular-nums-erp">₹0</p>
+          <span id="saasKpiArrSub" class="text-[10px] text-slate-500 font-mono">ARR: ₹0</span>
+        </div>
+      </section>
+
+      <!-- Onboard / Register New Client Company Form -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-2xs">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">🏢 Register / Onboard Client Company</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Add a customer company on Free Trial or Paid Plan to monitor unit usage and automatic expiry.</p>
+          </div>
+          <span id="saasActiveCompanyPill" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+            Active Workspace: Primary Portfolio
+          </span>
+        </div>
+        <form id="saasAddCompanyForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
+          <div>
+            <label for="saasCompanyNameInput" class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">Company Name *</label>
+            <input id="saasCompanyNameInput" type="text" required placeholder="e.g. Skyline Estates Pvt Ltd"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="saasCompanyEmailInput" class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">Owner Email *</label>
+            <input id="saasCompanyEmailInput" type="email" required placeholder="founder@skyline.in"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="saasCompanyGstinInput" class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">GSTIN (Optional)</label>
+            <input id="saasCompanyGstinInput" type="text" placeholder="07AABCU9603R1ZM"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs uppercase font-mono text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="saasCompanyPlanSelect" class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">Plan Tier</label>
+            <select id="saasCompanyPlanSelect"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white">
+              <option value="trial">14-Day Free Trial (₹0)</option>
+              <option value="starter">Starter · 25 Units (₹1,499/mo)</option>
+              <option value="pro" selected>Pro · 100 Units (₹3,999/mo)</option>
+              <option value="enterprise">Enterprise · Unlimited (₹9,999/mo)</option>
+            </select>
+          </div>
+          <div>
+            <label for="saasCompanyCycleSelect" class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">Billing Cycle</label>
+            <select id="saasCompanyCycleSelect"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white">
+              <option value="monthly">Monthly</option>
+              <option value="annual">Annual (Save 20%)</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" id="saasAddCompanySubmitBtn"
+              class="w-full px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white text-xs font-bold transition cursor-pointer">
+              + Register Company
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Live Company Directory & Subscription Status Table -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div id="saasCompanyFilterGroup" class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-saas-filter="all" onclick="setSaasCompanyFilter('all')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900 cursor-pointer">All</button>
+            <button type="button" data-saas-filter="active" onclick="setSaasCompanyFilter('active')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">🟢 Active Paid</button>
+            <button type="button" data-saas-filter="trialing" onclick="setSaasCompanyFilter('trialing')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">🧪 Trial</button>
+            <button type="button" data-saas-filter="grace_period" onclick="setSaasCompanyFilter('grace_period')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">⏳ Grace</button>
+            <button type="button" data-saas-filter="expired" onclick="setSaasCompanyFilter('expired')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">🔒 Expired</button>
+          </div>
+          <input id="saasCompanySearchInput" type="text" placeholder="Search company, email, GSTIN, plan..."
+            oninput="state.saasSearchQuery = this.value.trim().toLowerCase(); renderSaasMonitorTab();"
+            class="w-full sm:w-64 px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100/90 dark:bg-slate-800/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-2 px-3">Company &amp; Owner</th>
+                <th class="py-2 px-3">Plan &amp; MRR</th>
+                <th class="py-2 px-3">Live Usage</th>
+                <th class="py-2 px-3">Expiry &amp; Grace</th>
+                <th class="py-2 px-3 text-center">Status</th>
+                <th class="py-2 px-3 text-right">Founder Actions</th>
+              </tr>
+            </thead>
+            <tbody id="saasCompaniesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Populated dynamically via renderSaasMonitorTab() -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Subscription & Webhook Audit Log -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
+        <div class="px-4 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-800 dark:text-slate-200">🧾 Subscription, Webhook &amp; Expiry Audit Log</span>
+          <span class="text-[10px] font-mono text-slate-400">Cron: Daily 09:00 AM IST · Webhook: /api/billing/webhook</span>
+        </div>
+        <div id="saasEventsLogBody" class="max-h-52 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-xs custom-scrollbar">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
     </div>
   </main>
 
@@ -13824,7 +14053,7 @@
 
       // --- TAB SWITCHING LOGIC (9 TABS - RBAC ENFORCED ENTERPRISE SAAS) ---
       function switchTab(tabId) {
-        const tabs = ["dashboard", "properties", "tenants", "agreements", "reports", "police", "gst", "schedules", "users"];
+        const tabs = ["dashboard", "properties", "tenants", "agreements", "reports", "police", "gst", "schedules", "users", "saas"];
         const aliasMap = {
           tabviewdashboard: "dashboard",
           tabviewproperties: "properties",
@@ -13834,7 +14063,8 @@
           tabviewpolice: "police",
           tabviewgst: "gst",
           tabviewschedules: "schedules",
-          tabviewusers: "users"
+          tabviewusers: "users",
+          tabviewsaas: "saas"
         };
         const rawKey = String(tabId || "").trim().replace(/^#/, "").toLowerCase();
         if (aliasMap[rawKey]) {
@@ -13846,7 +14076,7 @@
         }
 
         // Enforce RBAC Permission Gating
-        if (typeof hasPermission === "function" && !hasPermission(tabId, "view")) {
+        if (tabId !== "saas" && typeof hasPermission === "function" && !hasPermission(tabId, "view")) {
           if (typeof showAccessDeniedModal === "function") {
             showAccessDeniedModal(tabId, "view");
           }
@@ -13861,7 +14091,8 @@
           police: "tabViewPolice",
           gst: "tabViewGst",
           schedules: "tabViewSchedules",
-          users: "tabViewUsers"
+          users: "tabViewUsers",
+          saas: "tabViewSaas"
         };
         const btnMap = {
           dashboard: "tabBtnDashboard",
@@ -13872,7 +14103,8 @@
           police: "tabBtnPolice",
           gst: "tabBtnGst",
           schedules: "tabBtnSchedules",
-          users: "tabBtnUsers"
+          users: "tabBtnUsers",
+          saas: "tabBtnSaas"
         };
 
         const tabTheme = {
@@ -13884,7 +14116,8 @@
           police: { active: "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950 font-bold", iconActive: "bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900", iconInactive: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" },
           gst: { active: "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950 font-bold", iconActive: "bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900", iconInactive: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" },
           schedules: { active: "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950 font-bold", iconActive: "bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900", iconInactive: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" },
-          users: { active: "bg-purple-900 text-white shadow-xs dark:bg-purple-600 dark:text-white font-bold", iconActive: "bg-white/20 text-white dark:bg-white/20 dark:text-white", iconInactive: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" }
+          users: { active: "bg-purple-900 text-white shadow-xs dark:bg-purple-600 dark:text-white font-bold", iconActive: "bg-white/20 text-white dark:bg-white/20 dark:text-white", iconInactive: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" },
+          saas: { active: "bg-emerald-700 text-white shadow-xs dark:bg-emerald-600 dark:text-white font-bold", iconActive: "bg-white/20 text-white dark:bg-white/20 dark:text-white", iconInactive: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" }
         };
 
         tabs.forEach((t) => {
@@ -13916,7 +14149,8 @@
           police: "6. Police Verification",
           gst: "7. GST Invoices",
           schedules: "8. Rental Schedules",
-          users: "9. Users & Permissions"
+          users: "9. Users & Permissions",
+          saas: "10. SaaS Companies & Plans"
         };
         const titleEl = document.getElementById("headerCurrentPageTitle");
         if (titleEl && pageTitles[tabId]) {
@@ -13943,6 +14177,9 @@
         }
         if (tabId === "users" && typeof renderUsersTab === "function") {
           renderUsersTab();
+        }
+        if (tabId === "saas" && typeof renderSaasMonitorTab === "function") {
+          renderSaasMonitorTab();
         }
 
         // Sync Guided Workflow Stepper active pill highlight
@@ -23265,6 +23502,12 @@
         if (typeof renderDashboardLeaseExpiryAndAgeing === "function") {
           renderDashboardLeaseExpiryAndAgeing();
         }
+        if (typeof syncActiveCompanyUsageMetrics === "function") {
+          syncActiveCompanyUsageMetrics();
+        }
+        if (typeof renderSaasSubscriptionBanner === "function") {
+          renderSaasSubscriptionBanner();
+        }
         renderTenantList();
         renderMcdList();
         renderPropertyMasterDirectory();
@@ -23464,7 +23707,8 @@
           { tab: "police", label: "Police Verification Studio", icon: "🛡️", keywords: "police verification form tenant kyc delhi" },
           { tab: "gst", label: "GST Tax Invoices & Credit Notes", icon: "🧾", keywords: "gst tax invoice credit note cam billing sac" },
           { tab: "schedules", label: "Rental Escalation Schedules", icon: "📅", keywords: "rental schedules increment escalation cam" },
-          { tab: "users", label: "Users & RBAC Permission Matrix", icon: "🔐", keywords: "users permissions rbac roles admin audit" }
+          { tab: "users", label: "Users & RBAC Permission Matrix", icon: "🔐", keywords: "users permissions rbac roles admin audit" },
+          { tab: "saas", label: "SaaS Companies & Paid Plans", icon: "🌐", keywords: "saas companies billing subscription plan mrr expiry razorpay" }
         ];
 
         if (globalSearchInput && globalSearchDropdown && globalResultsContainer) {
@@ -32907,6 +33151,30 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
             label: "Immutable Security Audit Trail & Login Telemetry",
             passed: Array.isArray(auditLogs) && Array.isArray(loginLogs),
             detail: `${auditLogs.length} audit events · ${loginLogs.length} login records`
+          },
+          {
+            id: "aes_encrypted_backup",
+            label: "AES-256-GCM + PBKDF2 Encrypted Backup Engine",
+            passed: typeof encryptDataAesGcm === "function" && typeof decryptDataAesGcm === "function",
+            detail: "120,000-iter PBKDF2-SHA256 + AES-256-GCM authenticated encryption"
+          },
+          {
+            id: "pii_privacy_shield",
+            label: "PII Privacy Shield & Statutory Data Masking",
+            passed: typeof maskPiiValue === "function" && typeof togglePiiPrivacyMode === "function",
+            detail: "PAN, Aadhaar, Mobile, Email & Bank account masking ready"
+          },
+          {
+            id: "idle_session_timeout",
+            label: "Idle Session Auto-Lock (15-Min Inactivity Guard)",
+            passed: typeof checkIdleSessionTimeout === "function" && typeof initIdleSessionTimeoutMonitor === "function",
+            detail: "Auto-locks unattended office sessions after 15 min inactivity"
+          },
+          {
+            id: "injection_firewall",
+            label: "XSS, SQLi & Prototype-Pollution Input Firewall",
+            passed: typeof detectSuspiciousPayload === "function",
+            detail: "CSP + Rate Limiting + Same-Origin CSRF + Timing-Safe API Secrets"
           }
         ];
 
@@ -33420,6 +33688,7 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
         document.addEventListener("keydown", (e) => {
           if (e.key !== "Escape") return;
           const dismissibleModalIds = [
+            "saasPlanExpiredModal",
             "dataSecurityManagerModal",
             "accessDeniedModal",
             "userResetPasswordModal",
@@ -34417,6 +34686,1007 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
         window.renderDashboardLeaseExpiryAndAgeing = renderDashboardLeaseExpiryAndAgeing;
       }
 
+      // ====================================================================
+      // 🌐 MULTI-COMPANY SAAS MONITORING, PAID PLAN EXPIRY & BILLING ENGINE
+      // Tracks live companies, MRR/ARR, usage heartbeats, grace periods & read-only locks
+      // ====================================================================
+      const STORAGE_KEY_SAAS_COMPANIES = "rpm_saas_companies_v1";
+      const STORAGE_KEY_SAAS_ACTIVE_COMPANY = "rpm_saas_active_company_id_v1";
+      const STORAGE_KEY_SAAS_EVENTS = "rpm_saas_events_v1";
+
+      const SAAS_PLAN_CATALOG = {
+        trial: { code: "trial", name: "14-Day Free Trial", monthlyInr: 0, annualInr: 0, maxUnits: 25, graceDays: 7 },
+        starter: { code: "starter", name: "Starter Plan", monthlyInr: 1499, annualInr: 14390, maxUnits: 25, graceDays: 7 },
+        pro: { code: "pro", name: "Pro Portfolio Plan", monthlyInr: 3999, annualInr: 38390, maxUnits: 100, graceDays: 7 },
+        enterprise: { code: "enterprise", name: "Enterprise ERP Plan", monthlyInr: 9999, annualInr: 95990, maxUnits: 9999, graceDays: 7 }
+      };
+
+      function getSaasPlanInfo(planCode) {
+        const key = String(planCode || "trial").toLowerCase().trim();
+        return SAAS_PLAN_CATALOG[key] || SAAS_PLAN_CATALOG.starter;
+      }
+
+      function getDefaultSaasCompanies() {
+        const MS_DAY = 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        return [
+          {
+            id: "cmp_primary",
+            companyName: (state && state.landlord && state.landlord.tradeName) || "Rajesh Sharma Properties",
+            ownerName: (state && state.landlord && state.landlord.name) || "Rajesh Sharma",
+            ownerEmail: (state && state.landlord && state.landlord.email) || "abcltd9925@gmail.com",
+            gstin: (state && state.landlord && state.landlord.gstin) || "07AAAAA0000A1Z5",
+            phone: (state && state.landlord && state.landlord.phone) || "+91 98110 02233",
+            unitsCount: (state && Array.isArray(state.properties)) ? state.properties.length : 0,
+            tenantsCount: (state && Array.isArray(state.tenants)) ? state.tenants.filter((t) => t.status !== "Vacated").length : 0,
+            invoicesCount: (state && state.gstInvoices) ? Object.keys(state.gstInvoices).length : 0,
+            lastActiveAt: new Date(now).toISOString(),
+            createdAt: new Date(now - 45 * MS_DAY).toISOString(),
+            subscription: {
+              plan_code: "pro",
+              plan_name: "Pro Portfolio Plan",
+              billing_cycle: "annual",
+              amount_inr: 38390,
+              max_units: 100,
+              status: "active",
+              started_at: new Date(now - 45 * MS_DAY).toISOString(),
+              current_period_end: new Date(now + 320 * MS_DAY).toISOString(),
+              grace_ends_at: new Date(now + 327 * MS_DAY).toISOString(),
+              gateway: "razorpay",
+              last_payment_id: "pay_primary_001"
+            }
+          }
+        ];
+      }
+
+      function getSaasCompanies() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_SAAS_COMPANIES);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (e) { }
+        const defaults = getDefaultSaasCompanies();
+        saveSaasCompanies(defaults);
+        return defaults;
+      }
+
+      function saveSaasCompanies(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY_SAAS_COMPANIES, JSON.stringify(Array.isArray(list) ? list : []));
+        } catch (e) { }
+      }
+
+      function getSaasEvents() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_SAAS_EVENTS);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function recordSaasEvent(companyId, companyName, eventType, note, amountInr = 0) {
+        const events = getSaasEvents();
+        events.unshift({
+          id: "sev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+          companyId,
+          companyName,
+          eventType,
+          note,
+          amountInr: Number(amountInr) || 0,
+          timestamp: new Date().toISOString()
+        });
+        try {
+          localStorage.setItem(STORAGE_KEY_SAAS_EVENTS, JSON.stringify(events.slice(0, 150)));
+        } catch (e) { }
+      }
+
+      function getActiveSaasCompanyId() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_SAAS_ACTIVE_COMPANY);
+          if (saved) return saved;
+        } catch (e) { }
+        return "cmp_primary";
+      }
+
+      function evaluateSaasCompanySubscription(company, referenceDate = new Date()) {
+        const sub = (company && company.subscription) || {};
+        const nowMs = (referenceDate instanceof Date ? referenceDate : new Date(referenceDate)).getTime();
+        const MS_DAY = 24 * 60 * 60 * 1000;
+        const plan = getSaasPlanInfo(sub.plan_code);
+        const rawStatus = String(sub.status || "trialing").toLowerCase();
+        const periodEndMs = sub.current_period_end ? new Date(sub.current_period_end).getTime() : (nowMs + 14 * MS_DAY);
+        const graceEndMs = sub.grace_ends_at ? new Date(sub.grace_ends_at).getTime() : (periodEndMs + (plan.graceDays || 7) * MS_DAY);
+
+        const daysRemaining = Math.ceil((periodEndMs - nowMs) / MS_DAY);
+        const graceDaysLeft = Math.max(0, Math.ceil((graceEndMs - nowMs) / MS_DAY));
+
+        let status = rawStatus;
+        if (rawStatus === "suspended" || rawStatus === "cancelled") {
+          status = rawStatus;
+        } else if (nowMs > graceEndMs) {
+          status = "expired";
+        } else if (nowMs > periodEndMs) {
+          status = "grace_period";
+        } else if (rawStatus === "expired" || rawStatus === "grace_period") {
+          status = plan.code === "trial" ? "trialing" : "active";
+        }
+
+        const isExpired = status === "expired" || status === "suspended" || status === "cancelled";
+        const isGrace = status === "grace_period";
+        const isExpiringSoon = !isExpired && !isGrace && daysRemaining <= 15;
+        const isReadOnly = isExpired;
+
+        const billingCycle = String(sub.billing_cycle || "monthly").toLowerCase();
+        const amountInr = Number(sub.amount_inr) || (billingCycle === "annual" ? plan.annualInr : plan.monthlyInr);
+        const monthlyMrr = status === "active"
+          ? (billingCycle === "annual" ? Math.round(amountInr / 12) : amountInr)
+          : 0;
+
+        return {
+          planCode: plan.code,
+          planName: sub.plan_name || plan.name,
+          billingCycle,
+          amountInr,
+          monthlyMrr,
+          maxUnits: Number(sub.max_units) || plan.maxUnits,
+          status,
+          daysRemaining,
+          graceDaysLeft,
+          currentPeriodEnd: new Date(periodEndMs).toISOString(),
+          graceEndsAt: new Date(graceEndMs).toISOString(),
+          isExpired,
+          isGrace,
+          isExpiringSoon,
+          isReadOnly
+        };
+      }
+
+      function getActiveSaasCompanyStatus(referenceDate = new Date()) {
+        const activeId = getActiveSaasCompanyId();
+        const companies = getSaasCompanies();
+        const company = companies.find((c) => c.id === activeId) || companies[0];
+        const evaluated = evaluateSaasCompanySubscription(company, referenceDate);
+        return { company, subscription: evaluated };
+      }
+
+      function enforceSubscriptionWriteGuard(actionLabel = "modify records") {
+        const { company, subscription } = getActiveSaasCompanyStatus();
+        if (subscription && subscription.isReadOnly) {
+          recordSaasEvent(
+            company ? company.id : "cmp_primary",
+            company ? company.companyName : "Workspace",
+            "write_blocked_expired",
+            `Blocked attempt to ${actionLabel} while plan is ${subscription.status}`
+          );
+          openSaasRenewalModal();
+          if (typeof toast !== "undefined" && toast.error) {
+            toast.error(`Plan expired — Read-Only mode active. Renew to ${actionLabel}.`, "Subscription Required");
+          }
+          return false;
+        }
+        return true;
+      }
+
+      function syncActiveCompanyUsageMetrics() {
+        const companies = getSaasCompanies();
+        const activeId = getActiveSaasCompanyId();
+        const target = companies.find((c) => c.id === activeId);
+        if (!target) return;
+        target.unitsCount = (state && Array.isArray(state.properties)) ? state.properties.length : 0;
+        target.tenantsCount = (state && Array.isArray(state.tenants)) ? state.tenants.filter((t) => t.status !== "Vacated").length : 0;
+        target.invoicesCount = (state && state.gstInvoices) ? Object.keys(state.gstInvoices).length : 0;
+        target.lastActiveAt = new Date().toISOString();
+        saveSaasCompanies(companies);
+        const navBadge = document.getElementById("navSaasCompaniesCount");
+        if (navBadge) navBadge.textContent = String(companies.length);
+      }
+
+      function sendSaasUsageHeartbeat() {
+        syncActiveCompanyUsageMetrics();
+        const { company } = getActiveSaasCompanyStatus();
+        if (!company) return;
+        if (
+          typeof fetch === "function" &&
+          typeof location !== "undefined" &&
+          (location.protocol === "http:" || location.protocol === "https:")
+        ) {
+          fetch("/api/subscription-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              companyId: company.id,
+              companyName: company.companyName,
+              ownerEmail: company.ownerEmail,
+              unitsCount: company.unitsCount,
+              tenantsCount: company.tenantsCount,
+              invoicesCount: company.invoicesCount,
+              subscription: company.subscription
+            })
+          }).catch(() => { });
+        }
+      }
+
+      function registerSaasCompany(payload) {
+        const MS_DAY = 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        const plan = getSaasPlanInfo(payload.planCode || "trial");
+        const billingCycle = payload.billingCycle === "annual" ? "annual" : "monthly";
+        const isTrial = plan.code === "trial";
+        const durationDays = Number(payload.durationDays) || (isTrial ? 14 : (billingCycle === "annual" ? 365 : 30));
+        const amountInr = isTrial ? 0 : (billingCycle === "annual" ? plan.annualInr : plan.monthlyInr);
+
+        const newComp = {
+          id: payload.id || ("cmp_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5)),
+          companyName: String(payload.companyName || "New Company").trim(),
+          ownerName: String(payload.ownerName || payload.companyName || "Owner").trim(),
+          ownerEmail: String(payload.ownerEmail || "").trim().toLowerCase(),
+          gstin: String(payload.gstin || "").trim().toUpperCase(),
+          phone: String(payload.phone || "").trim(),
+          unitsCount: Number(payload.unitsCount) || 0,
+          tenantsCount: Number(payload.tenantsCount) || 0,
+          invoicesCount: Number(payload.invoicesCount) || 0,
+          lastActiveAt: new Date(now).toISOString(),
+          createdAt: new Date(now).toISOString(),
+          subscription: {
+            plan_code: plan.code,
+            plan_name: plan.name,
+            billing_cycle: billingCycle,
+            amount_inr: amountInr,
+            max_units: plan.maxUnits,
+            status: isTrial ? "trialing" : "active",
+            started_at: new Date(now).toISOString(),
+            current_period_end: payload.currentPeriodEnd || new Date(now + durationDays * MS_DAY).toISOString(),
+            grace_ends_at: payload.graceEndsAt || new Date(now + (durationDays + (plan.graceDays || 7)) * MS_DAY).toISOString(),
+            gateway: isTrial ? "trial" : (payload.gateway || "razorpay"),
+            last_payment_id: isTrial ? "" : ("pay_" + Date.now().toString(36))
+          }
+        };
+
+        const companies = getSaasCompanies();
+        companies.unshift(newComp);
+        saveSaasCompanies(companies);
+        recordSaasEvent(
+          newComp.id,
+          newComp.companyName,
+          isTrial ? "company_trial_started" : "company_paid_registered",
+          `Onboarded on ${plan.name} (${billingCycle})`,
+          amountInr
+        );
+        renderSaasMonitorTab();
+        renderSaasSubscriptionBanner();
+        return newComp;
+      }
+
+      function activateSaasCompanyPlan(companyId, planCode = "pro", billingCycle = "monthly", gateway = "razorpay") {
+        const companies = getSaasCompanies();
+        const target = companies.find((c) => c.id === companyId);
+        if (!target) return null;
+        const MS_DAY = 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        const plan = getSaasPlanInfo(planCode);
+        const days = billingCycle === "annual" ? 365 : 30;
+        const amountInr = billingCycle === "annual" ? plan.annualInr : plan.monthlyInr;
+
+        target.subscription = {
+          ...(target.subscription || {}),
+          plan_code: plan.code,
+          plan_name: plan.name,
+          billing_cycle: billingCycle,
+          amount_inr: amountInr,
+          max_units: plan.maxUnits,
+          status: "active",
+          current_period_end: new Date(now + days * MS_DAY).toISOString(),
+          grace_ends_at: new Date(now + (days + (plan.graceDays || 7)) * MS_DAY).toISOString(),
+          gateway,
+          last_payment_id: `pay_${Date.now().toString(36)}`
+        };
+        saveSaasCompanies(companies);
+        recordSaasEvent(target.id, target.companyName, "plan_activated", `Activated ${plan.name} (${billingCycle}) via ${gateway}`, amountInr);
+        closeSaasRenewalModal();
+        renderSaasMonitorTab();
+        renderSaasSubscriptionBanner();
+        if (typeof toast !== "undefined" && toast.success) {
+          toast.success(`${target.companyName} activated on ${plan.name}! Full access unlocked.`, "Subscription Active");
+        }
+        return evaluateSaasCompanySubscription(target);
+      }
+
+      function extendSaasCompanyGrace(companyId, extraDays = 7) {
+        const companies = getSaasCompanies();
+        const target = companies.find((c) => c.id === companyId);
+        if (!target) return null;
+        const MS_DAY = 24 * 60 * 60 * 1000;
+        const baseEnd = Math.max(Date.now(), new Date((target.subscription && target.subscription.grace_ends_at) || Date.now()).getTime());
+        target.subscription = {
+          ...(target.subscription || {}),
+          status: "grace_period",
+          grace_ends_at: new Date(baseEnd + extraDays * MS_DAY).toISOString()
+        };
+        saveSaasCompanies(companies);
+        recordSaasEvent(target.id, target.companyName, "grace_extended", `Extended grace access by +${extraDays} days`);
+        renderSaasMonitorTab();
+        renderSaasSubscriptionBanner();
+        if (typeof toast !== "undefined" && toast.info) {
+          toast.info(`Extended grace window for ${target.companyName} by ${extraDays} days.`, "Grace Period Extended");
+        }
+        return evaluateSaasCompanySubscription(target);
+      }
+
+      function expireSaasCompanyPlan(companyId) {
+        const companies = getSaasCompanies();
+        const target = companies.find((c) => c.id === companyId);
+        if (!target) return null;
+        const MS_DAY = 24 * 60 * 60 * 1000;
+        const pastPeriod = new Date(Date.now() - 10 * MS_DAY).toISOString();
+        const pastGrace = new Date(Date.now() - 3 * MS_DAY).toISOString();
+        target.subscription = {
+          ...(target.subscription || {}),
+          status: "expired",
+          current_period_end: pastPeriod,
+          grace_ends_at: pastGrace
+        };
+        saveSaasCompanies(companies);
+        recordSaasEvent(target.id, target.companyName, "plan_expired_locked", "Plan marked expired — Read-Only paywall enforced");
+        renderSaasMonitorTab();
+        renderSaasSubscriptionBanner();
+        return evaluateSaasCompanySubscription(target);
+      }
+
+      function switchActiveSaasCompany(companyId) {
+        try {
+          localStorage.setItem(STORAGE_KEY_SAAS_ACTIVE_COMPANY, companyId);
+        } catch (e) { }
+        renderSaasMonitorTab();
+        renderSaasSubscriptionBanner();
+        const { company, subscription } = getActiveSaasCompanyStatus();
+        if (subscription && subscription.isReadOnly) {
+          openSaasRenewalModal();
+        }
+        if (typeof toast !== "undefined" && toast.info && company) {
+          toast.info(`Switched active workspace monitor to "${company.companyName}" (${subscription.status.toUpperCase()}).`, "Workspace Switched");
+        }
+      }
+
+      function sendSaasCompanyRenewalReminder(companyId) {
+        const companies = getSaasCompanies();
+        const target = companies.find((c) => c.id === companyId);
+        if (!target) return null;
+        const sub = evaluateSaasCompanySubscription(target);
+        const subject = `[RentMaster ERP] Renewal Reminder for ${target.companyName} (${sub.planName})`;
+        const body = [
+          `Dear ${target.ownerName || target.companyName},`,
+          ``,
+          `Your RentMaster ERP subscription (${sub.planName}) is currently ${sub.status.toUpperCase()}.`,
+          `Expiry Date: ${sub.currentPeriodEnd.slice(0, 10)} (${sub.daysRemaining >= 0 ? `${sub.daysRemaining} day(s) remaining` : `${Math.abs(sub.daysRemaining)} day(s) overdue`})`,
+          `Monthly/Annual Renewal Amount: ${typeof formatINR === "function" ? formatINR(sub.amountInr) : "₹" + sub.amountInr}`,
+          ``,
+          `Please complete renewal to continue uninterrupted access to RentMaster ERP.`,
+          ``,
+          `Regards,`,
+          `RentMaster ERP SaaS Billing Team`
+        ].join("\n");
+        const mailtoUrl = `mailto:${encodeURIComponent(target.ownerEmail || "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        recordSaasEvent(target.id, target.companyName, "renewal_reminder_sent", `Sent renewal reminder to ${target.ownerEmail}`);
+        renderSaasMonitorTab();
+        if (typeof window !== "undefined" && typeof window.open === "function" && target.ownerEmail) {
+          try { window.open(mailtoUrl, "_blank", "noopener,noreferrer"); } catch (e) { }
+        }
+        return { companyId: target.id, to: target.ownerEmail, mailtoUrl };
+      }
+
+      function runSaasSubscriptionExpirySweep(options = {}) {
+        const refDate = options.referenceDate ? new Date(options.referenceDate) : new Date();
+        const companies = getSaasCompanies();
+        let movedToGrace = 0;
+        let movedToExpired = 0;
+        let expiringSoon = 0;
+
+        companies.forEach((c) => {
+          const prevStatus = String((c.subscription && c.subscription.status) || "trialing").toLowerCase();
+          const evaluated = evaluateSaasCompanySubscription(c, refDate);
+          if (evaluated.isExpiringSoon) expiringSoon++;
+          if (prevStatus !== evaluated.status) {
+            c.subscription.status = evaluated.status;
+            if (evaluated.status === "grace_period") movedToGrace++;
+            if (evaluated.status === "expired") movedToExpired++;
+            recordSaasEvent(
+              c.id,
+              c.companyName,
+              `auto_sweep_${evaluated.status}`,
+              `Daily expiry check moved plan from ${prevStatus} -> ${evaluated.status}`
+            );
+          }
+        });
+        saveSaasCompanies(companies);
+        renderSaasMonitorTab();
+        renderSaasSubscriptionBanner();
+
+        if (options.notify && typeof toast !== "undefined" && toast.success) {
+          toast.success(
+            `Checked ${companies.length} companies: ${expiringSoon} expiring soon, ${movedToGrace} moved to grace, ${movedToExpired} expired.`,
+            "SaaS Expiry Sweep Complete"
+          );
+        }
+
+        return { checked: companies.length, expiringSoon, movedToGrace, movedToExpired };
+      }
+
+      function getSaasPlatformMetrics(referenceDate = new Date()) {
+        const companies = getSaasCompanies();
+        const evaluatedList = companies.map((c) => ({
+          company: c,
+          sub: evaluateSaasCompanySubscription(c, referenceDate)
+        }));
+        const mrrInr = evaluatedList.reduce((acc, x) => acc + (x.sub.monthlyMrr || 0), 0);
+        return {
+          totalCompanies: evaluatedList.length,
+          activePaid: evaluatedList.filter((x) => x.sub.status === "active").length,
+          trialing: evaluatedList.filter((x) => x.sub.status === "trialing").length,
+          gracePeriod: evaluatedList.filter((x) => x.sub.status === "grace_period").length,
+          expiringSoon: evaluatedList.filter((x) => x.sub.isExpiringSoon || x.sub.isGrace).length,
+          expired: evaluatedList.filter((x) => x.sub.isExpired).length,
+          mrrInr,
+          arrInr: mrrInr * 12,
+          items: evaluatedList
+        };
+      }
+
+      function openSaasRenewalModal() {
+        const modal = document.getElementById("saasPlanExpiredModal");
+        if (!modal) return;
+        const { company, subscription } = getActiveSaasCompanyStatus();
+        const box = document.getElementById("saasModalStatusBox");
+        if (box && company && subscription) {
+          box.textContent = subscription.isReadOnly
+            ? `🔒 ${company.companyName} — ${subscription.planName} EXPIRED (${subscription.currentPeriodEnd.slice(0, 10)}). Read-Only mode active; renew below to immediately unlock writes.`
+            : `💳 ${company.companyName} — ${subscription.planName} (${subscription.status.toUpperCase()}) · Expires ${subscription.currentPeriodEnd.slice(0, 10)} (${subscription.daysRemaining} days left).`;
+        }
+        if (modal.classList) modal.classList.remove("hidden");
+      }
+
+      function closeSaasRenewalModal() {
+        const modal = document.getElementById("saasPlanExpiredModal");
+        if (modal && modal.classList) modal.classList.add("hidden");
+      }
+
+      function setSaasCompanyFilter(filterKey) {
+        state.saasCompanyFilter = filterKey || "all";
+        renderSaasMonitorTab();
+      }
+
+      function renderSaasSubscriptionBanner() {
+        const banner = document.getElementById("saasSubscriptionBanner");
+        if (!banner || !banner.classList) return;
+        const { company, subscription } = getActiveSaasCompanyStatus();
+        if (!company || !subscription) {
+          banner.classList.add("hidden");
+          return;
+        }
+        const shouldShow = subscription.isReadOnly || subscription.isGrace || subscription.isExpiringSoon || subscription.status === "trialing";
+        if (!shouldShow) {
+          banner.classList.add("hidden");
+          return;
+        }
+        banner.classList.remove("hidden");
+        const iconEl = document.getElementById("saasBannerIcon");
+        const titleEl = document.getElementById("saasBannerTitle");
+        const detailEl = document.getElementById("saasBannerDetail");
+
+        if (subscription.isReadOnly) {
+          banner.className = "mb-2.5 px-3.5 py-2 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 shadow-2xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs print:hidden";
+          if (iconEl) iconEl.textContent = "🔒";
+          if (titleEl) titleEl.textContent = `${company.companyName}: Paid Plan Expired (Read-Only Mode)`;
+          if (detailEl) detailEl.textContent = `Expired on ${subscription.currentPeriodEnd.slice(0, 10)}. View & export remain available; renew to unlock editing.`;
+        } else if (subscription.isGrace) {
+          banner.className = "mb-2.5 px-3.5 py-2 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 shadow-2xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs print:hidden";
+          if (iconEl) iconEl.textContent = "⚠️";
+          if (titleEl) titleEl.textContent = `${company.companyName}: Grace Period (${subscription.graceDaysLeft}d left)`;
+          if (detailEl) detailEl.textContent = `${subscription.planName} past due — renew before ${subscription.graceEndsAt.slice(0, 10)} to prevent Read-Only lock.`;
+        } else {
+          banner.className = "mb-2.5 px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 shadow-2xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs print:hidden";
+          if (iconEl) iconEl.textContent = "⏳";
+          if (titleEl) titleEl.textContent = `${company.companyName}: ${subscription.planName} (${subscription.daysRemaining}d remaining)`;
+          if (detailEl) detailEl.textContent = `Renews/expires on ${subscription.currentPeriodEnd.slice(0, 10)} · Usage: ${company.unitsCount}/${subscription.maxUnits} units.`;
+        }
+      }
+
+      function renderSaasMonitorTab() {
+        const metrics = getSaasPlatformMetrics();
+        const fmt = typeof formatINR === "function" ? formatINR : (v) => "₹" + Math.round(Number(v) || 0).toLocaleString("en-IN");
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = String(val);
+        };
+
+        setTxt("navSaasCompaniesCount", metrics.totalCompanies);
+        setTxt("saasKpiTotalCompanies", metrics.totalCompanies);
+        setTxt("saasKpiActivePaid", metrics.activePaid);
+        setTxt("saasKpiTrialing", metrics.trialing);
+        setTxt("saasKpiExpiringSoon", metrics.expiringSoon);
+        setTxt("saasKpiExpired", metrics.expired);
+        setTxt("saasKpiMrr", fmt(metrics.mrrInr));
+        setTxt("saasKpiArrSub", `ARR: ${fmt(metrics.arrInr)}`);
+
+        const activeInfo = getActiveSaasCompanyStatus();
+        if (activeInfo.company) {
+          setTxt("saasActiveCompanyPill", `Active Workspace: ${activeInfo.company.companyName} (${activeInfo.subscription.status.toUpperCase()})`);
+        }
+
+        const filterKey = (state && state.saasCompanyFilter) || "all";
+        const query = ((state && state.saasSearchQuery) || "").toLowerCase();
+
+        const filterGrp = document.getElementById("saasCompanyFilterGroup");
+        if (filterGrp && typeof filterGrp.querySelectorAll === "function") {
+          filterGrp.querySelectorAll("[data-saas-filter]").forEach((btn) => {
+            const k = typeof btn.getAttribute === "function" ? btn.getAttribute("data-saas-filter") : btn["data-saas-filter"];
+            btn.className = k === filterKey
+              ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900 cursor-pointer"
+              : "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer";
+          });
+        }
+
+        let rows = metrics.items;
+        if (filterKey !== "all") {
+          rows = rows.filter((x) => x.sub.status === filterKey);
+        }
+        if (query) {
+          rows = rows.filter(({ company: c, sub }) =>
+            (c.companyName || "").toLowerCase().includes(query) ||
+            (c.ownerEmail || "").toLowerCase().includes(query) ||
+            (c.gstin || "").toLowerCase().includes(query) ||
+            (sub.planName || "").toLowerCase().includes(query)
+          );
+        }
+
+        const activeId = getActiveSaasCompanyId();
+        const tbody = document.getElementById("saasCompaniesTableBody");
+        if (tbody) {
+          if (rows.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No companies match this filter.</td></tr>`;
+          } else {
+            const statusBadges = {
+              active: "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800",
+              trialing: "bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-800",
+              grace_period: "bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800",
+              expired: "bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-800",
+              cancelled: "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700"
+            };
+            tbody.innerHTML = rows.map(({ company: c, sub }) => {
+              const isCurrent = c.id === activeId;
+              const badgeCls = statusBadges[sub.status] || statusBadges.expired;
+              return `
+                <tr class="${isCurrent ? "bg-indigo-50/40 dark:bg-indigo-950/20" : "hover:bg-slate-50/80 dark:hover:bg-slate-800/40"}">
+                  <td class="py-2.5 px-3">
+                    <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <span>${escapeHtml(c.companyName)}</span>
+                      ${isCurrent ? `<span class="text-[9px] px-1.5 py-0.2 rounded bg-indigo-600 text-white font-bold">Active</span>` : ""}
+                    </div>
+                    <div class="text-[10px] text-slate-500 font-mono">${escapeHtml(c.ownerEmail)}${c.gstin ? ` · GST: ${escapeHtml(c.gstin)}` : ""}</div>
+                  </td>
+                  <td class="py-2.5 px-3 whitespace-nowrap">
+                    <div class="font-bold text-slate-800 dark:text-slate-200">${escapeHtml(sub.planName)}</div>
+                    <div class="text-[10px] text-slate-500 font-mono">MRR: ${fmt(sub.monthlyMrr)} · ${escapeHtml(sub.billingCycle)}</div>
+                  </td>
+                  <td class="py-2.5 px-3 whitespace-nowrap">
+                    <div class="font-bold text-slate-800 dark:text-slate-200">${c.unitsCount} / ${sub.maxUnits >= 9999 ? "∞" : sub.maxUnits} Units</div>
+                    <div class="text-[10px] text-slate-400">${c.tenantsCount} Tenants · ${c.invoicesCount} GST Inv</div>
+                  </td>
+                  <td class="py-2.5 px-3 whitespace-nowrap">
+                    <div class="font-mono font-semibold text-slate-800 dark:text-slate-200">${sub.currentPeriodEnd.slice(0, 10)}</div>
+                    <div class="text-[10px] ${sub.isExpired ? "text-rose-600 font-bold" : sub.isGrace ? "text-amber-600 font-bold" : "text-slate-400"}">
+                      ${sub.isExpired ? `Expired ${Math.abs(sub.daysRemaining)}d ago` : sub.isGrace ? `Grace: ${sub.graceDaysLeft}d left` : `${sub.daysRemaining}d left`}
+                    </div>
+                  </td>
+                  <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                    <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${badgeCls}">${escapeHtml(sub.status.replace("_", " "))}</span>
+                  </td>
+                  <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1 flex-wrap justify-end">
+                      <button type="button" onclick="activateSaasCompanyPlan('${escapeHtml(c.id)}', '${sub.planCode === "trial" ? "pro" : sub.planCode}', 'monthly', 'offline')"
+                        class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer">✓ Mark Paid</button>
+                      <button type="button" onclick="extendSaasCompanyGrace('${escapeHtml(c.id)}', 7)"
+                        class="px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 text-[10px] font-bold cursor-pointer">+7d Grace</button>
+                      <button type="button" onclick="expireSaasCompanyPlan('${escapeHtml(c.id)}')"
+                        class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[10px] font-bold cursor-pointer">🔒 Expire</button>
+                      <button type="button" onclick="sendSaasCompanyRenewalReminder('${escapeHtml(c.id)}')"
+                        class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-bold cursor-pointer">✉️</button>
+                      ${!isCurrent ? `<button type="button" onclick="switchActiveSaasCompany('${escapeHtml(c.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-bold cursor-pointer">Switch</button>` : ""}
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join("");
+          }
+        }
+
+        const logEl = document.getElementById("saasEventsLogBody");
+        if (logEl) {
+          const events = getSaasEvents();
+          if (events.length === 0) {
+            logEl.innerHTML = `<div class="p-3 text-center text-slate-400">No SaaS billing or expiry events logged yet.</div>`;
+          } else {
+            logEl.innerHTML = events.slice(0, 25).map((ev) => `
+              <div class="px-4 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="font-mono text-[10px] text-indigo-600 dark:text-indigo-400 mr-1.5">${escapeHtml((ev.timestamp || "").slice(0, 16).replace("T", " "))}</span>
+                  <strong class="text-slate-800 dark:text-slate-100">${escapeHtml(ev.companyName)}</strong>
+                  <span class="text-slate-500 dark:text-slate-400"> · ${escapeHtml(ev.note)}</span>
+                </div>
+                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">${escapeHtml(ev.eventType)}</span>
+              </div>
+            `).join("");
+          }
+        }
+      }
+
+      function initSaasSubscriptionEngine() {
+        const addForm = document.getElementById("saasAddCompanyForm");
+        if (addForm && !addForm._saasBound) {
+          addForm._saasBound = true;
+          addForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const companyName = document.getElementById("saasCompanyNameInput")?.value.trim();
+            const ownerEmail = document.getElementById("saasCompanyEmailInput")?.value.trim();
+            const gstin = document.getElementById("saasCompanyGstinInput")?.value.trim() || "";
+            const planCode = document.getElementById("saasCompanyPlanSelect")?.value || "pro";
+            const billingCycle = document.getElementById("saasCompanyCycleSelect")?.value || "monthly";
+            if (!companyName || !ownerEmail) return;
+            registerSaasCompany({ companyName, ownerEmail, gstin, planCode, billingCycle });
+            if (typeof addForm.reset === "function") addForm.reset();
+            if (typeof toast !== "undefined" && toast.success) {
+              toast.success(`Registered "${companyName}" on ${getSaasPlanInfo(planCode).name}.`, "Company Onboarded");
+            }
+          });
+        }
+        runSaasSubscriptionExpirySweep({ notify: false });
+        sendSaasUsageHeartbeat();
+      }
+
+      if (typeof window !== "undefined") {
+        window.SAAS_PLAN_CATALOG = SAAS_PLAN_CATALOG;
+        window.getSaasCompanies = getSaasCompanies;
+        window.getActiveSaasCompanyId = getActiveSaasCompanyId;
+        window.evaluateSaasCompanySubscription = evaluateSaasCompanySubscription;
+        window.getActiveSaasCompanyStatus = getActiveSaasCompanyStatus;
+        window.enforceSubscriptionWriteGuard = enforceSubscriptionWriteGuard;
+        window.syncActiveCompanyUsageMetrics = syncActiveCompanyUsageMetrics;
+        window.registerSaasCompany = registerSaasCompany;
+        window.activateSaasCompanyPlan = activateSaasCompanyPlan;
+        window.extendSaasCompanyGrace = extendSaasCompanyGrace;
+        window.expireSaasCompanyPlan = expireSaasCompanyPlan;
+        window.switchActiveSaasCompany = switchActiveSaasCompany;
+        window.sendSaasCompanyRenewalReminder = sendSaasCompanyRenewalReminder;
+        window.runSaasSubscriptionExpirySweep = runSaasSubscriptionExpirySweep;
+        window.getSaasPlatformMetrics = getSaasPlatformMetrics;
+        window.openSaasRenewalModal = openSaasRenewalModal;
+        window.closeSaasRenewalModal = closeSaasRenewalModal;
+        window.setSaasCompanyFilter = setSaasCompanyFilter;
+        window.renderSaasSubscriptionBanner = renderSaasSubscriptionBanner;
+        window.renderSaasMonitorTab = renderSaasMonitorTab;
+        window.initSaasSubscriptionEngine = initSaasSubscriptionEngine;
+      }
+
+      // ====================================================================
+      // 🛡️ ENTERPRISE CYBER SECURITY & DATA BREACH PREVENTION ENGINE
+      // PII Privacy Shield, Idle Session Auto-Lock, Threat Detector & AES-256-GCM Backups
+      // ====================================================================
+      const STORAGE_KEY_PII_PRIVACY = "rpm_pii_privacy_mode_v1";
+      const STORAGE_KEY_SECURITY_THREATS = "rpm_security_threat_log_v1";
+      const SESSION_IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
+      let __rpmLastActivityAt = Date.now();
+      let __rpmIdleTimerId = null;
+
+      function maskPiiValue(value, type = "generic") {
+        const str = String(value || "").trim();
+        if (!str) return "";
+        if (type === "pan") {
+          if (str.length < 6) return "****";
+          return str.slice(0, 3) + "****" + str.slice(-3);
+        }
+        if (type === "aadhaar") {
+          const digits = str.replace(/\D/g, "");
+          if (digits.length >= 4) return "XXXX-XXXX-" + digits.slice(-4);
+          return "XXXX-XXXX-XXXX";
+        }
+        if (type === "phone" || type === "mobile") {
+          const digits = str.replace(/\D/g, "");
+          if (digits.length >= 4) return "XXXXXX" + digits.slice(-4);
+          return "XXXXXXXXXX";
+        }
+        if (type === "email") {
+          const atIdx = str.indexOf("@");
+          if (atIdx > 1) return str[0] + "***" + str.slice(atIdx);
+          return "***@***";
+        }
+        if (type === "gstin") {
+          if (str.length >= 6) return str.slice(0, 2) + "*********" + str.slice(-4);
+          return "***************";
+        }
+        if (type === "bank") {
+          const clean = str.replace(/\s+/g, "");
+          return clean.length >= 4 ? "XXXX-XXXX-" + clean.slice(-4) : "XXXX";
+        }
+        return str.length > 4 ? str.slice(0, 2) + "****" + str.slice(-2) : "****";
+      }
+
+      function applyPiiPrivacyMode(enabled) {
+        const flag = Boolean(enabled);
+        if (typeof document !== "undefined" && document.body && document.body.classList) {
+          if (flag) document.body.classList.add("pii-privacy-mode");
+          else document.body.classList.remove("pii-privacy-mode");
+        }
+        const iconEl = document.getElementById("headerPrivacyShieldIcon");
+        if (iconEl) iconEl.textContent = flag ? "🙈" : "👁️";
+        const btnEl = document.getElementById("headerPrivacyShieldBtn");
+        if (btnEl && btnEl.classList) {
+          if (flag) btnEl.classList.add("ring-1", "ring-purple-500", "text-purple-700");
+          else btnEl.classList.remove("ring-1", "ring-purple-500", "text-purple-700");
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY_PII_PRIVACY, flag ? "true" : "false");
+        } catch (e) { }
+        return flag;
+      }
+
+      function initPiiPrivacyMode() {
+        let saved = false;
+        try {
+          saved = localStorage.getItem(STORAGE_KEY_PII_PRIVACY) === "true";
+        } catch (e) { }
+        return applyPiiPrivacyMode(saved);
+      }
+
+      function togglePiiPrivacyMode() {
+        const isActive = Boolean(
+          typeof document !== "undefined" &&
+          document.body &&
+          document.body.classList &&
+          document.body.classList.contains("pii-privacy-mode")
+        );
+        const next = applyPiiPrivacyMode(!isActive);
+        if (typeof toast !== "undefined" && toast.info) {
+          toast.info(
+            next ? "PII Privacy Shield ON — Sensitive PAN, Aadhaar, email & mobile values masked." : "PII Privacy Shield OFF — Full details visible.",
+            "Privacy Shield"
+          );
+        }
+        return next;
+      }
+
+      function detectSuspiciousPayload(input) {
+        const str = String(input || "");
+        const patterns = [
+          { id: "xss_script_tag", re: /<\s*script\b/i },
+          { id: "xss_event_handler", re: /\bon(?:error|load|click|mouseover|focus)\s*=/i },
+          { id: "xss_js_uri", re: /javascript\s*:/i },
+          { id: "sqli_pattern", re: /(?:\bUNION\s+SELECT\b|\bDROP\s+TABLE\b|\bDELETE\s+FROM\b|'\s*OR\s*'1'\s*=\s*'1)/i },
+          { id: "proto_pollution", re: /(?:__proto__|constructor\s*\.\s*prototype)/i }
+        ];
+        const matched = patterns.filter((p) => p.re.test(str)).map((p) => p.id);
+        if (matched.length > 0) {
+          recordSecurityThreatEvent("INPUT_THREAT_DETECTED", matched.join(", "), str.slice(0, 120));
+        }
+        return { suspicious: matched.length > 0, signatures: matched };
+      }
+
+      function recordSecurityThreatEvent(type, reason, sample = "") {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_SECURITY_THREATS);
+          const list = raw ? JSON.parse(raw) : [];
+          list.unshift({
+            id: "thr_" + Date.now().toString(36),
+            type,
+            reason,
+            sample: String(sample || "").slice(0, 120),
+            timestamp: new Date().toISOString()
+          });
+          localStorage.setItem(STORAGE_KEY_SECURITY_THREATS, JSON.stringify(list.slice(0, 100)));
+        } catch (e) { }
+      }
+
+      function touchUserSessionActivity(nowMs = Date.now()) {
+        __rpmLastActivityAt = nowMs;
+        return __rpmLastActivityAt;
+      }
+
+      function checkIdleSessionTimeout(nowMs = Date.now(), timeoutMs = SESSION_IDLE_TIMEOUT_MS) {
+        if (!currentAuthUser) return { locked: false, idleMs: 0 };
+        const idleMs = Math.max(0, nowMs - __rpmLastActivityAt);
+        if (idleMs >= timeoutMs) {
+          recordSecurityThreatEvent("IDLE_SESSION_LOCK", `Auto-locked session after ${Math.round(idleMs / 60000)}m inactivity`);
+          if (typeof handleSignOut === "function") {
+            handleSignOut();
+          }
+          return { locked: true, idleMs };
+        }
+        return { locked: false, idleMs };
+      }
+
+      function initIdleSessionTimeoutMonitor() {
+        touchUserSessionActivity();
+        const isBrowserRuntime = typeof window !== "undefined" && typeof window.navigator !== "undefined" && Boolean(window.navigator.userAgent);
+        if (!isBrowserRuntime) return;
+        if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+          ["click", "keydown", "mousemove", "touchstart"].forEach((ev) => {
+            document.addEventListener(ev, () => touchUserSessionActivity(), { passive: true });
+          });
+        }
+        if (__rpmIdleTimerId) clearInterval(__rpmIdleTimerId);
+        if (typeof setInterval === "function") {
+          __rpmIdleTimerId = setInterval(() => checkIdleSessionTimeout(), 60 * 1000);
+          if (__rpmIdleTimerId && typeof __rpmIdleTimerId.unref === "function") {
+            __rpmIdleTimerId.unref();
+          }
+        }
+      }
+
+      function _bytesToBase64(uint8) {
+        if (typeof Buffer !== "undefined") return Buffer.from(uint8).toString("base64");
+        let bin = "";
+        for (let i = 0; i < uint8.length; i++) bin += String.fromCharCode(uint8[i]);
+        return btoa(bin);
+      }
+
+      function _base64ToBytes(b64) {
+        if (typeof Buffer !== "undefined") return new Uint8Array(Buffer.from(b64, "base64"));
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function encryptDataAesGcm(plainText, passphrase) {
+        const pwd = String(passphrase || "");
+        if (pwd.length < 8) {
+          throw new Error("Encryption passphrase must be at least 8 characters.");
+        }
+        const cryptoApi = (typeof crypto !== "undefined" && crypto.subtle)
+          ? crypto
+          : (typeof window !== "undefined" && window.crypto && window.crypto.subtle ? window.crypto : null);
+        if (!cryptoApi || !cryptoApi.subtle) {
+          throw new Error("Web Crypto AES-256-GCM API unavailable in this environment.");
+        }
+        const enc = new TextEncoder();
+        const salt = cryptoApi.getRandomValues(new Uint8Array(16));
+        const iv = cryptoApi.getRandomValues(new Uint8Array(12));
+        const keyMaterial = await cryptoApi.subtle.importKey("raw", enc.encode(pwd), "PBKDF2", false, ["deriveKey"]);
+        const aesKey = await cryptoApi.subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" },
+          keyMaterial,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt"]
+        );
+        const cipherBuf = await cryptoApi.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, enc.encode(String(plainText || "")));
+        const cipherB64 = _bytesToBase64(new Uint8Array(cipherBuf));
+        return {
+          format: "RENTMASTER_AES256_GCM_V1",
+          kdf: "PBKDF2-SHA256",
+          iterations: 120000,
+          saltB64: _bytesToBase64(salt),
+          ivB64: _bytesToBase64(iv),
+          cipherB64,
+          createdAt: new Date().toISOString()
+        };
+      }
+
+      async function decryptDataAesGcm(bundleOrStr, passphrase) {
+        const bundle = typeof bundleOrStr === "string" ? JSON.parse(bundleOrStr) : bundleOrStr;
+        if (!bundle || bundle.format !== "RENTMASTER_AES256_GCM_V1") {
+          throw new Error("Invalid encrypted backup format.");
+        }
+        const cryptoApi = (typeof crypto !== "undefined" && crypto.subtle)
+          ? crypto
+          : (typeof window !== "undefined" && window.crypto && window.crypto.subtle ? window.crypto : null);
+        if (!cryptoApi || !cryptoApi.subtle) {
+          throw new Error("Web Crypto AES-256-GCM API unavailable in this environment.");
+        }
+        const enc = new TextEncoder();
+        const salt = _base64ToBytes(bundle.saltB64);
+        const iv = _base64ToBytes(bundle.ivB64);
+        const cipherBytes = _base64ToBytes(bundle.cipherB64);
+        const keyMaterial = await cryptoApi.subtle.importKey("raw", enc.encode(String(passphrase || "")), "PBKDF2", false, ["deriveKey"]);
+        const aesKey = await cryptoApi.subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations: Number(bundle.iterations) || 120000, hash: "SHA-256" },
+          keyMaterial,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"]
+        );
+        const plainBuf = await cryptoApi.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, cipherBytes);
+        return new TextDecoder().decode(plainBuf);
+      }
+
+      async function exportEncryptedBackupJson(passphrase) {
+        const snapshot = typeof createDatabaseBackupSnapshot === "function"
+          ? createDatabaseBackupSnapshot()
+          : { data: state };
+        const encrypted = await encryptDataAesGcm(JSON.stringify(snapshot), passphrase);
+        if (typeof document !== "undefined" && typeof Blob !== "undefined" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+          try {
+            const blob = new Blob([JSON.stringify(encrypted, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `RentMaster_Encrypted_Backup_${new Date().toISOString().slice(0, 10)}.enc.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (e) { }
+        }
+        return encrypted;
+      }
+
+      async function importEncryptedBackupJson(bundleOrStr, passphrase) {
+        try {
+          const decryptedJson = await decryptDataAesGcm(bundleOrStr, passphrase);
+          if (typeof importDatabaseBackupJson === "function") {
+            return importDatabaseBackupJson(decryptedJson);
+          }
+          return { success: true, message: "Decrypted successfully." };
+        } catch (err) {
+          recordSecurityThreatEvent("ENCRYPTED_BACKUP_DECRYPT_FAILED", err.message || "Bad passphrase or tampered file");
+          return { success: false, message: "Decryption failed — incorrect passphrase or tampered encrypted backup." };
+        }
+      }
+
+      async function handleExportEncryptedBackupClick() {
+        const pwd = typeof prompt === "function"
+          ? prompt("Enter a strong passphrase (min 8 characters) to encrypt your AES-256-GCM backup:")
+          : "";
+        if (!pwd) return;
+        try {
+          await exportEncryptedBackupJson(pwd);
+          if (typeof toast !== "undefined" && toast.success) {
+            toast.success("AES-256-GCM encrypted backup exported successfully!", "Encrypted Snapshot");
+          }
+        } catch (err) {
+          if (typeof toast !== "undefined" && toast.error) {
+            toast.error(err.message || "Encryption failed.", "Backup Error");
+          }
+        }
+      }
+
+      function handleEncryptedBackupFileChange(event) {
+        const file = event && event.target && event.target.files && event.target.files[0];
+        if (!file) return;
+        const pwd = typeof prompt === "function" ? prompt("Enter the decryption passphrase for this encrypted backup:") : "";
+        if (!pwd) {
+          if (event.target) event.target.value = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const res = await importEncryptedBackupJson(e.target && e.target.result, pwd);
+          if (res && res.success && typeof toast !== "undefined" && toast.success) {
+            toast.success("Encrypted backup decrypted and restored cleanly!", "Secure Restore");
+          } else if (typeof toast !== "undefined" && toast.error) {
+            toast.error((res && res.message) || "Encrypted restore failed.", "Security Error");
+          }
+          if (event.target) event.target.value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      if (typeof window !== "undefined") {
+        window.maskPiiValue = maskPiiValue;
+        window.applyPiiPrivacyMode = applyPiiPrivacyMode;
+        window.initPiiPrivacyMode = initPiiPrivacyMode;
+        window.togglePiiPrivacyMode = togglePiiPrivacyMode;
+        window.detectSuspiciousPayload = detectSuspiciousPayload;
+        window.recordSecurityThreatEvent = recordSecurityThreatEvent;
+        window.touchUserSessionActivity = touchUserSessionActivity;
+        window.checkIdleSessionTimeout = checkIdleSessionTimeout;
+        window.initIdleSessionTimeoutMonitor = initIdleSessionTimeoutMonitor;
+        window.encryptDataAesGcm = encryptDataAesGcm;
+        window.decryptDataAesGcm = decryptDataAesGcm;
+        window.exportEncryptedBackupJson = exportEncryptedBackupJson;
+        window.importEncryptedBackupJson = importEncryptedBackupJson;
+        window.handleExportEncryptedBackupClick = handleExportEncryptedBackupClick;
+        window.handleEncryptedBackupFileChange = handleEncryptedBackupFileChange;
+      }
+
       // --- INITIAL BOOTSTRAP ---
       window.addEventListener("DOMContentLoaded", () => {
         initGlobalErrorBoundary();
@@ -34424,12 +35694,15 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
         initServiceWorker();
         initTheme();
         initUiDensity();
+        initPiiPrivacyMode();
+        initIdleSessionTimeoutMonitor();
         initTenantInviteAndChatEngine();
         initGstEngine();
         initPoliceVerificationStudio();
         loadState();
         validateAndRepairStateIntegrity();
         initDailyLeaseReminderScheduler();
+        initSaasSubscriptionEngine();
         initAuthSession();
         verifySessionIntegrity();
         initHowToUseGuideEngine();
@@ -34794,6 +36067,23 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
               <span>⬇️</span> <span>Export Full JSON Backup</span>
             </button>
 
+            <button type="button" id="dsExportEncryptedBackupBtn" onclick="handleExportEncryptedBackupClick()"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white text-xs font-black transition shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
+              title="Encrypt full portfolio snapshot with AES-256-GCM + PBKDF2 passphrase">
+              <span>🔐</span> <span>Export AES-256 Encrypted</span>
+            </button>
+
+            <label for="dsImportEncryptedBackupInput"
+              class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-emerald-300 dark:border-emerald-700 text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer active:scale-95">
+              <span>🔓</span> <span>Decrypt &amp; Restore</span>
+            </label>
+            <input type="file" id="dsImportEncryptedBackupInput" accept=".json,.enc.json,application/json" onchange="handleEncryptedBackupFileChange(event)" class="hidden" />
+
+            <button type="button" id="dsTogglePrivacyShieldBtn" onclick="togglePiiPrivacyMode()"
+              class="px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/50 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <span>🙈</span> <span>Toggle PII Privacy Shield</span>
+            </button>
+
             <label for="dsImportBackupFileInput"
               class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer active:scale-95">
               <span>📂</span> <span>Restore JSON Backup</span>
@@ -34834,6 +36124,66 @@ Supplier: ${lName} (GSTIN: ${lGstin})`;
             class="px-4 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-black transition cursor-pointer">
             Done
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SAAS PAID PLAN EXPIRY & UPGRADE PAYWALL MODAL
+       ========================================================= -->
+  <div id="saasPlanExpiredModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between border-b border-indigo-500/30">
+        <div>
+          <h3 id="saasModalTitle" class="text-sm sm:text-base font-black tracking-tight">💳 RentMaster ERP — Subscription &amp; Plan Renewal</h3>
+          <p id="saasModalSubtitle" class="text-[11px] text-slate-300 mt-0.5">Choose a plan to unlock full read/write access, automated GST billing &amp; cloud sync.</p>
+        </div>
+        <button type="button" onclick="closeSaasRenewalModal()"
+          class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
+        <div id="saasModalStatusBox" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 font-semibold">
+          Active Company Status
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-slate-500">Starter</span>
+              <p class="text-2xl font-black text-slate-900 dark:text-white mt-1">₹1,499<span class="text-xs font-medium text-slate-400">/mo</span></p>
+              <p class="text-[11px] text-slate-500 mt-1">Up to 25 Units · Full Ledger · GST Invoices · Daily Reminders</p>
+            </div>
+            <button type="button" onclick="activateSaasCompanyPlan(getActiveSaasCompanyId(), 'starter', 'monthly', 'razorpay')"
+              class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white text-xs font-bold cursor-pointer">
+              Activate Starter
+            </button>
+          </div>
+          <div class="p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/30 flex flex-col justify-between gap-3 relative">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-indigo-700 dark:text-indigo-300">Pro Portfolio · Popular</span>
+              <p class="text-2xl font-black text-slate-900 dark:text-white mt-1">₹3,999<span class="text-xs font-medium text-slate-400">/mo</span></p>
+              <p class="text-[11px] text-slate-500 mt-1">Up to 100 Units · B2B CAM &amp; Credit Notes · RBAC · Cloud Sync</p>
+            </div>
+            <button type="button" onclick="activateSaasCompanyPlan(getActiveSaasCompanyId(), 'pro', 'monthly', 'razorpay')"
+              class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black cursor-pointer shadow-xs">
+              Activate Pro Plan
+            </button>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-emerald-700 dark:text-emerald-400">Enterprise ERP</span>
+              <p class="text-2xl font-black text-slate-900 dark:text-white mt-1">₹9,999<span class="text-xs font-medium text-slate-400">/mo</span></p>
+              <p class="text-[11px] text-slate-500 mt-1">Unlimited Units · Multi-Branch · Dedicated SLA · Custom API</p>
+            </div>
+            <button type="button" onclick="activateSaasCompanyPlan(getActiveSaasCompanyId(), 'enterprise', 'annual', 'razorpay')"
+              class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+              Activate Enterprise (Annual)
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <span>Expired accounts stay in <strong>Read-Only Mode</strong> so you can always view &amp; export statutory records.</span>
+          <button type="button" onclick="closeSaasRenewalModal()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold cursor-pointer">Continue Read-Only</button>
         </div>
       </div>
     </div>

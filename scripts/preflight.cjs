@@ -61,10 +61,17 @@ if (vercelCfg) {
     'X-Content-Type-Options',
     'X-Frame-Options',
     'Referrer-Policy',
-    'Permissions-Policy'
+    'Permissions-Policy',
+    'Content-Security-Policy',
+    'Cross-Origin-Resource-Policy',
+    'X-Permitted-Cross-Domain-Policies'
   ].forEach((hdr) => {
     check(headerKeys.has(hdr), `Vercel security header configured: ${hdr}`);
   });
+
+  const apiHeaderBlock = (vercelCfg.headers || []).find((h) => h.source === '/api/(.*)');
+  const apiCacheHdr = ((apiHeaderBlock && apiHeaderBlock.headers) || []).find((h) => h.key === 'Cache-Control');
+  check(Boolean(apiCacheHdr && apiCacheHdr.value.includes('no-store')), 'Vercel /api/(.*) enforces Cache-Control: no-store');
 
   const hasApiRewrite = (vercelCfg.rewrites || []).some(
     (r) => r.source === '/api/(.*)' && r.destination === '/api/$1'
@@ -142,6 +149,8 @@ if (scriptStart > -1 && scriptEnd > scriptStart) {
   check(mainJs.includes('initGlobalErrorBoundary'), 'Global error boundary wired');
   check(mainJs.includes('initNetworkResilienceMonitor'), 'Online/offline sync resilience monitor wired');
   check(mainJs.includes('initServiceWorker'), 'PWA service worker registration wired');
+  check(mainJs.includes('encryptDataAesGcm') && mainJs.includes('initIdleSessionTimeoutMonitor'), 'AES-256-GCM encrypted backup & idle session auto-lock wired');
+  check(!/rzp_live_|sk_live_|re_[A-Za-z0-9]{20,}/.test(html), 'Zero hardcoded live payment/email API secrets in index.html');
 }
 
 // 5. Service Worker Syntax Check
@@ -164,6 +173,10 @@ const sql = fs.readFileSync(path.join(ROOT, 'supabase-schema.sql'), 'utf8');
 });
 check(sql.includes('ENABLE ROW LEVEL SECURITY'), 'Row Level Security (RLS) enabled in SQL schema');
 check(sql.includes('CREATE INDEX IF NOT EXISTS'), 'Database performance indexes defined');
+check(
+  !sql.includes('CREATE POLICY "Allow read own company" ON public.companies FOR SELECT USING (true)'),
+  'SaaS companies table uses strict tenant-isolated RLS (not USING true)'
+);
 
 console.log('\n======================================================================');
 if (errors.length > 0) {

@@ -210,3 +210,158 @@ BEGIN;
     public.mcd_records,
     public.gst_invoices;
 COMMIT;
+
+-- ====================================================================
+-- MULTI-COMPANY SAAS MONITORING & SUBSCRIPTION BILLING SCHEMA (v3.0)
+-- Enables central company tracking, paid plan expiry enforcement & MRR
+-- ====================================================================
+
+-- 7. Registered SaaS Companies (Organizations)
+CREATE TABLE IF NOT EXISTS public.companies (
+    id TEXT PRIMARY KEY,
+    company_name TEXT NOT NULL,
+    owner_name TEXT NOT NULL DEFAULT '',
+    owner_email TEXT NOT NULL,
+    phone TEXT DEFAULT '',
+    gstin TEXT DEFAULT '',
+    industry TEXT DEFAULT 'Real Estate & Property Management',
+    status TEXT NOT NULL DEFAULT 'active',
+    units_count INT NOT NULL DEFAULT 0,
+    tenants_count INT NOT NULL DEFAULT 0,
+    invoices_count INT NOT NULL DEFAULT 0,
+    last_active_at TIMESTAMPTZ DEFAULT NOW(),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 8. Company Memberships (Maps Auth Users to Companies)
+CREATE TABLE IF NOT EXISTS public.company_users (
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    company_id TEXT NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
+    user_id TEXT DEFAULT '',
+    user_email TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'owner',
+    status TEXT NOT NULL DEFAULT 'Active',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 9. Company Paid Plans & Subscription Expiry Table
+CREATE TABLE IF NOT EXISTS public.subscriptions (
+    id TEXT PRIMARY KEY,
+    company_id TEXT NOT NULL UNIQUE REFERENCES public.companies(id) ON DELETE CASCADE,
+    plan_code TEXT NOT NULL DEFAULT 'trial',
+    plan_name TEXT NOT NULL DEFAULT '14-Day Free Trial',
+    billing_cycle TEXT NOT NULL DEFAULT 'monthly',
+    amount_inr NUMERIC NOT NULL DEFAULT 0,
+    max_units INT NOT NULL DEFAULT 25,
+    status TEXT NOT NULL DEFAULT 'trialing',
+    started_at TIMESTAMPTZ DEFAULT NOW(),
+    current_period_end TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '14 days'),
+    grace_ends_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '21 days'),
+    gateway TEXT NOT NULL DEFAULT 'razorpay',
+    gateway_customer_id TEXT DEFAULT '',
+    gateway_subscription_id TEXT DEFAULT '',
+    last_payment_id TEXT DEFAULT '',
+    last_reminder_sent_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 10. Immutable Subscription & Billing Event Audit Log
+CREATE TABLE IF NOT EXISTS public.subscription_events (
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    company_id TEXT NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
+    event_type TEXT NOT NULL,
+    gateway_event_id TEXT DEFAULT '',
+    amount_inr NUMERIC DEFAULT 0,
+    note TEXT DEFAULT '',
+    payload JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Multi-tenant company_id columns on operational tables (safe idempotent migration)
+ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS company_id TEXT DEFAULT 'cmp_primary';
+ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS company_id TEXT DEFAULT 'cmp_primary';
+ALTER TABLE public.ledger_installments ADD COLUMN IF NOT EXISTS company_id TEXT DEFAULT 'cmp_primary';
+ALTER TABLE public.landlord_settings ADD COLUMN IF NOT EXISTS company_id TEXT DEFAULT 'cmp_primary';
+ALTER TABLE public.mcd_records ADD COLUMN IF NOT EXISTS company_id TEXT DEFAULT 'cmp_primary';
+ALTER TABLE public.gst_invoices ADD COLUMN IF NOT EXISTS company_id TEXT DEFAULT 'cmp_primary';
+
+-- SaaS Indexes
+CREATE INDEX IF NOT EXISTS idx_companies_owner_email ON public.companies (owner_email);
+CREATE INDEX IF NOT EXISTS idx_companies_last_active ON public.companies (last_active_at DESC);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_status_expiry ON public.subscriptions (status, current_period_end);
+CREATE INDEX IF NOT EXISTS idx_subscription_events_company ON public.subscription_events (company_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_properties_company_id ON public.properties (company_id);
+CREATE INDEX IF NOT EXISTS idx_tenants_company_id ON public.tenants (company_id);
+
+-- Helper Function for Database-Level Subscription Expiry Enforcement (RLS Write Guard)
+CREATE OR REPLACE FUNCTION public.is_company_subscription_active(p_company_id TEXT)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.subscriptions s
+    WHERE s.company_id = p_company_id
+      AND s.status IN ('trialing', 'active', 'grace_period')
+      AND COALESCE(s.grace_ends_at, s.current_period_end) > NOW()
+  );
+$$;
+
+-- 11. Immutable Cyber Security & Breach Audit Log
+CREATE TABLE IF NOT EXISTS public.security_audit_logs (
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    company_id TEXT DEFAULT 'cmp_primary',
+    actor_email TEXT DEFAULT '',
+    event_type TEXT NOT NULL,
+    severity TEXT NOT NULL DEFAULT 'info',
+    ip_hash TEXT DEFAULT '',
+    details JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_security_audit_logs_created ON public.security_audit_logs (created_at DESC);
+
+-- Strict Tenant-Isolated RLS on SaaS Tables (Prevents Cross-Company Enumeration & Data Leaks)
+-- Note: Server-side Vercel APIs using SUPABASE_SERVICE_ROLE_KEY bypass RLS for Founder Admin, Webhooks & Cron.
+ALTER TABLE public.companies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.company_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subscription_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.security_audit_logs ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow read own company" ON public.companies;
+CREATE POLICY "Allow read own company" ON public.companies
+  FOR SELECT
+  USING (LOWER(owner_email) = LOWER(COALESCE(auth.jwt() ->> 'email', '')));
+
+DROP POLICY IF EXISTS "Allow read own company memberships" ON public.company_users;
+CREATE POLICY "Allow read own company memberships" ON public.company_users
+  FOR SELECT
+  USING (LOWER(user_email) = LOWER(COALESCE(auth.jwt() ->> 'email', '')));
+
+DROP POLICY IF EXISTS "Allow read own subscription" ON public.subscriptions;
+CREATE POLICY "Allow read own subscription" ON public.subscriptions
+  FOR SELECT
+  USING (
+    company_id IN (
+      SELECT id FROM public.companies
+      WHERE LOWER(owner_email) = LOWER(COALESCE(auth.jwt() ->> 'email', ''))
+    )
+  );
+
+DROP POLICY IF EXISTS "Allow read own subscription events" ON public.subscription_events;
+CREATE POLICY "Allow read own subscription events" ON public.subscription_events
+  FOR SELECT
+  USING (
+    company_id IN (
+      SELECT id FROM public.companies
+      WHERE LOWER(owner_email) = LOWER(COALESCE(auth.jwt() ->> 'email', ''))
+    )
+  );
+
+DROP POLICY IF EXISTS "Allow insert security audit events" ON public.security_audit_logs;
+CREATE POLICY "Allow insert security audit events" ON public.security_audit_logs
+  FOR INSERT
+  WITH CHECK (true);
